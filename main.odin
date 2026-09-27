@@ -34,10 +34,10 @@ Ship :: struct {
 	orient: Orientation,
 }
 
-Ocean :: [SHIPS_COUNT]Ship
+Fleet :: [SHIPS_COUNT]Ship
 
 Player :: struct {
-	ocean: Ocean,
+	fleet: Fleet,
 	shots: [MAX_TURNS][2]int,
 }
 
