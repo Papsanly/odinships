@@ -13,7 +13,7 @@ the stages should be defined by the parts of the game that i am not exactly sure
 ### 1. implement core game mechanics
 
 - [x] remind myself how the game rules work
-- [ ] design data structures
+- [x] design data structures
 - [ ] implement core algorithm
 - [ ] test it
 
