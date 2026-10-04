@@ -1,4 +1,4 @@
-# odinship - a multiplayer battleship terminal game over tcp
+# odinship - a multiplayer battleships terminal game over tcp
 
 ## bottom-up or top-down?
 
