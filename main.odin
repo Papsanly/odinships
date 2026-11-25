@@ -97,15 +97,19 @@ parse_orient :: proc(bytes: []byte) -> (Orientation, bool) {
 }
 
 place_fleet :: proc(player: ^Player) {
-	fmt.printfln("Player %v: Place your fleet!", player.idx)
-	for size, class in SHIP_SIZES {
+	ship_sizes := SHIP_SIZES
+	fmt.printfln("Player %v: place your fleet!", player.idx)
+	for class, i in ShipClass {
 		if class == .None {
 			continue
 		}
 		show_fleet(player.fleet)
-		fmt.printf("Enter location for %s (size %v): ", class, size)
-		loc := read_loc()
-		// todo
+		size := ship_sizes[class]
+		fmt.printfln("Ship class: %v", class)
+		fmt.printfln("Ship size: %v", size)
+		loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
+		orient := read_input("Enter ship orientation (v/h): ", parse_orient)
+		player.fleet[i] = {class, loc, orient}
 	}
 }
 
