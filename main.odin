@@ -127,7 +127,7 @@ get_winner :: proc(game: Game) -> (Player, bool) {
 }
 
 end :: proc(winner: Player) {
-	// todo
+	fmt.printfln("Congratulations to player %v. You won!", winner.idx)
 }
 
 run :: proc(game: ^Game) {
