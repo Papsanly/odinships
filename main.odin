@@ -62,22 +62,38 @@ show_fleet :: proc(fleet: Fleet) {
 	// todo
 }
 
-read_loc :: proc() -> [2]int {
+read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> T {
 	bytes: [256]byte
+	fmt.printf(prompt)
 	for {
 		n, err := os.read(os.stdin, bytes[:])
 		if err != nil {
 			fmt.print("Input reading error. Try again: ")
 			continue
 		}
-		if n != 3 || bytes[0] < 'a' || bytes[0] > 'j' || bytes[1] < '0' || bytes[1] > '9' {
-			fmt.print("Input format error. Correct format example: a0. Try again: ")
+		res, ok := parse(bytes[:n - 1])
+		if !ok {
+			fmt.print("Input format error. Try again: ")
 			continue
 		}
-		x := int(bytes[0] - 'a')
-		y := int(bytes[1] - '0')
-		return {x, y}
+		return res
 	}
+}
+
+parse_loc :: proc(bytes: []byte) -> ([2]int, bool) {
+	if len(bytes) != 2 || bytes[0] < 'a' || bytes[0] > 'j' || bytes[1] < '0' || bytes[1] > '9' {
+		return {}, false
+	}
+	x := int(bytes[0] - 'a')
+	y := int(bytes[1] - '0')
+	return {x, y}, true
+}
+
+parse_orient :: proc(bytes: []byte) -> (Orientation, bool) {
+	if len(bytes) != 1 || (bytes[0] != 'v' && bytes[0] != 'h') {
+		return .None, false
+	}
+	return .Vertical if bytes[0] == 'v' else .Horizonal, true
 }
 
 place_fleet :: proc(player: ^Player) {
