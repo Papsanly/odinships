@@ -114,7 +114,7 @@ place_fleet :: proc(player: ^Player) {
 }
 
 start_round :: proc(round: int) {
-	// todo
+	fmt.printfln("Round %v", round)
 }
 
 make_shot :: proc(player: ^Player) {
