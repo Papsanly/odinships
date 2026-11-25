@@ -130,6 +130,10 @@ run :: proc(game: ^Game) {
 	for round in 0 ..< MAX_ROUNDS {
 		start_round(round)
 		make_shot(&game.player1)
+		if winner, ok := get_winner(game^); ok {
+			end(winner)
+			break
+		}
 		make_shot(&game.player2)
 		if winner, ok := get_winner(game^); ok {
 			end(winner)
