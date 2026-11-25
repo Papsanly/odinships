@@ -16,9 +16,9 @@ Orientation :: enum {
 ShipClass :: enum {
 	None,
 	Carrier,
+	Battleship,
 	Submarine,
 	Destroyer,
-	Battleship,
 	PatrolBoat,
 }
 
