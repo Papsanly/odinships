@@ -8,14 +8,12 @@ GRID_SIZE :: 10
 MAX_ROUNDS :: GRID_SIZE * GRID_SIZE
 
 Orientation :: enum {
-	None,
-	Vertical,
+	Vertical = 1,
 	Horizontal,
 }
 
 ShipClass :: enum {
-	None,
-	Carrier,
+	Carrier = 1,
 	Battleship,
 	Submarine,
 	Destroyer,
@@ -23,7 +21,6 @@ ShipClass :: enum {
 }
 
 SHIP_SIZES: [ShipClass]int : {
-	.None = 0,
 	.PatrolBoat = 2,
 	.Submarine = 3,
 	.Destroyer = 3,
@@ -91,7 +88,7 @@ parse_loc :: proc(bytes: []byte) -> ([2]int, bool) {
 
 parse_orient :: proc(bytes: []byte) -> (Orientation, bool) {
 	if len(bytes) != 1 || (bytes[0] != 'v' && bytes[0] != 'h') {
-		return .None, false
+		return nil, false
 	}
 	return .Vertical if bytes[0] == 'v' else .Horizontal, true
 }
@@ -100,9 +97,6 @@ place_fleet :: proc(player: ^Player) {
 	ship_sizes := SHIP_SIZES
 	fmt.printfln("Player %v: place your fleet!", player.idx)
 	for class in ShipClass {
-		if class == .None {
-			continue
-		}
 		show_fleet(player.fleet)
 		size := ship_sizes[class]
 		fmt.printfln("Ship class: %v", class)
