@@ -10,7 +10,7 @@ MAX_ROUNDS :: GRID_SIZE * GRID_SIZE
 Orientation :: enum {
 	None,
 	Vertical,
-	Horizonal,
+	Horizontal,
 }
 
 ShipClass :: enum {
@@ -93,7 +93,7 @@ parse_orient :: proc(bytes: []byte) -> (Orientation, bool) {
 	if len(bytes) != 1 || (bytes[0] != 'v' && bytes[0] != 'h') {
 		return .None, false
 	}
-	return .Vertical if bytes[0] == 'v' else .Horizonal, true
+	return .Vertical if bytes[0] == 'v' else .Horizontal, true
 }
 
 place_fleet :: proc(player: ^Player) {
