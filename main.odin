@@ -121,8 +121,9 @@ make_shot :: proc(player: ^Player) {
 	// todo
 }
 
-get_winner :: proc(game: Game) -> Maybe(Player) {
+get_winner :: proc(game: Game) -> (Player, bool) {
 	// todo
+	return {}, false
 }
 
 end :: proc(winner: Player) {
@@ -137,7 +138,7 @@ run :: proc(game: ^Game) {
 		start_round(round)
 		make_shot(&game.player1)
 		make_shot(&game.player2)
-		if winner, ok := get_winner(game^).?; ok {
+		if winner, ok := get_winner(game^); ok {
 			end(winner)
 			break
 		}
