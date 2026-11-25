@@ -109,7 +109,7 @@ place_fleet :: proc(player: ^Player) {
 		fmt.printfln("Ship size: %v", size)
 		loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
 		orient := read_input("Enter ship orientation (v/h): ", parse_orient)
-		player.fleet[i] = {class, loc, orient}
+		player.fleet[i - 1] = {class, loc, orient}
 	}
 }
 
