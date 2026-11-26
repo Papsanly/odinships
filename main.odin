@@ -137,17 +137,13 @@ place_fleet :: proc(player: ^Player) {
 	}
 }
 
-start_round :: proc(round: int) {
-	fmt.printfln("Round %v", round)
-}
-
-make_shot :: proc(player: ^Player) {
+make_shot :: proc(shooter: ^Player, opponent: ^Player) {
 	// todo
 }
 
-get_winner :: proc(game: Game) -> (Player, bool) {
+is_winner :: proc(shooter: Player, opponent: Player) -> bool {
 	// todo
-	return {}, false
+	return false
 }
 
 end :: proc(winner: Player) {
@@ -158,19 +154,14 @@ run :: proc(game: ^Game) {
 	start()
 	place_fleet(&game.player1)
 	place_fleet(&game.player2)
-	for round in 0 ..< MAX_ROUNDS {
-		// is this correct game loop?
-		start_round(round)
-		make_shot(&game.player1)
-		if winner, ok := get_winner(game^); ok {
-			end(winner)
+	shooter, opponent := &game.player1, &game.player2
+	for {
+		make_shot(shooter, opponent)
+		if is_winner(shooter^, opponent^) {
+			end(shooter^)
 			break
 		}
-		make_shot(&game.player2)
-		if winner, ok := get_winner(game^); ok {
-			end(winner)
-			break
-		}
+		shooter, opponent = opponent, shooter
 	}
 }
 
