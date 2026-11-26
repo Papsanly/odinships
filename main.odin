@@ -159,16 +159,61 @@ parse_orient :: proc(bytes: []byte) -> (Orientation, bool) {
 	return .Vertical if bytes[0] == 'v' else .Horizontal, true
 }
 
+ship_cells :: proc(ship: Ship) -> [dynamic; MAX_SHIP_SIZE][2]int {
+	res: [dynamic; MAX_SHIP_SIZE][2]int
+	for i in 0 ..< ship_size(ship) {
+		loc: [2]int
+		if ship.orient == .Vertical {
+			loc = {ship.loc.x, ship.loc.y + i}
+		} else {
+			loc = {ship.loc.x + i, ship.loc.y}
+		}
+		append(&res, loc)
+	}
+	return res
+}
+
+has_common_element :: proc(array1: []$T, array2: []T) -> bool {
+	for item1 in array1 {
+		for item2 in array2 {
+			if item1 == item2 do return true
+		}
+	}
+	return false
+}
+
+ship_intersects :: proc(ship: Ship, fleet: Fleet) -> bool {
+	size := ship_size(ship)
+	if (ship.orient == .Vertical && ship.loc.y + size > GRID_SIZE) ||
+	   (ship.orient == .Horizontal && ship.loc.x + size > GRID_SIZE) {
+		return true
+	}
+	cells := ship_cells(ship)
+	for other in fleet {
+		if !other.placed do continue
+		other_cells := ship_cells(other)
+		if has_common_element(cells[:], other_cells[:]) do return true
+	}
+	return false
+}
+
 place_fleet :: proc(player: ^Player) {
 	fmt.printfln("Player %v: place your fleet!", player.idx)
 	for &ship, class in player.fleet {
 		show_fleet(player.fleet)
 		size := ship_size(class)
 		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
-		// todo: add collision detection
-		loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
-		orient := read_input("Enter ship orientation (v/h): ", parse_orient)
-		ship = {true, class, loc, orient}
+		for {
+			loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
+			orient := read_input("Enter ship orientation (v/h): ", parse_orient)
+			new_ship := Ship{true, class, loc, orient}
+			if ship_intersects(new_ship, player.fleet) {
+				fmt.print("Invalid location. Try again: ")
+				continue
+			}
+			ship = new_ship
+			break
+		}
 	}
 }
 
