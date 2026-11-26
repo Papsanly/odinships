@@ -86,6 +86,7 @@ ship_at :: proc(fleet: Fleet, loc: [2]int) -> (Ship, bool) {
 	return {}, false
 }
 
+// todo: support rendering of shot cells
 show_fleet :: proc(fleet: Fleet) {
 	ship_chars := SHIP_CHARS
 	for y in 0 ..< GRID_SIZE {
@@ -141,6 +142,7 @@ place_fleet :: proc(player: ^Player) {
 		show_fleet(player.fleet)
 		size := ship_sizes[class]
 		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
+		// todo: add collision detection
 		loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
 		orient := read_input("Enter ship orientation (v/h): ", parse_orient)
 		ship = {true, class, loc, orient}
