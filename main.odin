@@ -57,9 +57,19 @@ Game :: struct {
 	player2: Player,
 }
 
-ship_size :: proc(ship: Ship) -> int {
+ship_size_from_ship :: proc(ship: Ship) -> int {
 	ship_sizes := SHIP_SIZES
 	return ship_sizes[ship.class]
+}
+
+ship_size_from_class :: proc(class: ShipClass) -> int {
+	ship_sizes := SHIP_SIZES
+	return ship_sizes[class]
+}
+
+ship_size :: proc {
+	ship_size_from_class,
+	ship_size_from_ship,
 }
 
 init :: proc() -> Game {
@@ -153,7 +163,7 @@ place_fleet :: proc(player: ^Player) {
 	fmt.printfln("Player %v: place your fleet!", player.idx)
 	for &ship, class in player.fleet {
 		show_fleet(player.fleet)
-		size := ship_size(ship)
+		size := ship_size(class)
 		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
 		// todo: add collision detection
 		loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
