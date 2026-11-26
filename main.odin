@@ -208,13 +208,15 @@ place_fleet :: proc(player: ^Player) {
 			orient := read_input("Enter ship orientation (v/h): ", parse_orient)
 			new_ship := Ship{true, class, loc, orient}
 			if ship_intersects(new_ship, player.fleet) {
-				fmt.print("Invalid location. Try again: ")
+				fmt.println("Invalid location. Try again.")
 				continue
 			}
 			ship = new_ship
 			break
 		}
 	}
+	fmt.printfln("Player %v fleet:", player.idx)
+	show_fleet(player.fleet)
 }
 
 make_shot :: proc(shooter: ^Player, opponent: ^Player) {
