@@ -72,7 +72,17 @@ print_hline :: proc() {
 }
 
 ship_at :: proc(fleet: Fleet, loc: [2]int) -> (Ship, bool) {
-	// todo
+	ship_sizes := SHIP_SIZES
+	for ship in fleet {
+		if !ship.placed do continue
+		dx := loc.x - ship.loc.x
+		dy := loc.y - ship.loc.y
+		size := ship_sizes[ship.class]
+		if (ship.orient == .Vertical && dx == 0 && dy >= 0 && dy < size) ||
+		   (ship.orient == .Horizontal && dy == 0 && dx >= 0 && dx < size) {
+			return ship, true
+		}
+	}
 	return {}, false
 }
 
