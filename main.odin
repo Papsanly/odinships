@@ -158,6 +158,7 @@ run :: proc(game: ^Game) {
 	place_fleet(&game.player1)
 	place_fleet(&game.player2)
 	for round in 0 ..< MAX_ROUNDS {
+		// is this correct game loop?
 		start_round(round)
 		make_shot(&game.player1)
 		if winner, ok := get_winner(game^); ok {
