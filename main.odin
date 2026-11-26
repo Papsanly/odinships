@@ -3,7 +3,6 @@ package odinships
 import "core:fmt"
 import "core:os"
 
-SHIPS_COUNT :: 5
 GRID_SIZE :: 10
 MAX_ROUNDS :: GRID_SIZE * GRID_SIZE
 
