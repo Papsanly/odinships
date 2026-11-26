@@ -19,12 +19,14 @@ ShipClass :: enum {
 	PatrolBoat,
 }
 
+MAX_SHIP_SIZE :: 5
+
 SHIP_SIZES: [ShipClass]int : {
 	.PatrolBoat = 2,
 	.Submarine = 3,
 	.Destroyer = 3,
 	.Battleship = 4,
-	.Carrier = 5,
+	.Carrier = MAX_SHIP_SIZE,
 }
 
 SHIP_CHARS: [ShipClass]rune : {
