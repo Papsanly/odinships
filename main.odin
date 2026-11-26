@@ -57,6 +57,11 @@ Game :: struct {
 	player2: Player,
 }
 
+ship_size :: proc(ship: Ship) -> int {
+	ship_sizes := SHIP_SIZES
+	return ship_sizes[ship.class]
+}
+
 init :: proc() -> Game {
 	return {player1 = {idx = 1}, player2 = {idx = 2}}
 }
@@ -81,12 +86,11 @@ print_hline :: proc(show_labels := false) {
 }
 
 ship_at :: proc(fleet: Fleet, loc: [2]int) -> (Ship, bool) {
-	ship_sizes := SHIP_SIZES
 	for ship in fleet {
 		if !ship.placed do continue
 		dx := loc.x - ship.loc.x
 		dy := loc.y - ship.loc.y
-		size := ship_sizes[ship.class]
+		size := ship_size(ship)
 		if (ship.orient == .Vertical && dx == 0 && dy >= 0 && dy < size) ||
 		   (ship.orient == .Horizontal && dy == 0 && dx >= 0 && dx < size) {
 			return ship, true
@@ -146,11 +150,10 @@ parse_orient :: proc(bytes: []byte) -> (Orientation, bool) {
 }
 
 place_fleet :: proc(player: ^Player) {
-	ship_sizes := SHIP_SIZES
 	fmt.printfln("Player %v: place your fleet!", player.idx)
 	for &ship, class in player.fleet {
 		show_fleet(player.fleet)
-		size := ship_sizes[class]
+		size := ship_size(ship)
 		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
 		// todo: add collision detection
 		loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
