@@ -63,7 +63,15 @@ start :: proc() {
 	fmt.println("Welcome to odinships - a battleships terminal game")
 }
 
-print_hline :: proc() {
+print_hline :: proc(show_labels := false) {
+	if show_labels {
+		fmt.print("  ")
+		for i in 0 ..< GRID_SIZE {
+			fmt.printf("  %v ", 'a' + rune(i))
+		}
+		fmt.println()
+	}
+	fmt.print("  ")
 	for _ in 0 ..< 4 * GRID_SIZE + 1 {
 		fmt.print("-")
 	}
@@ -88,16 +96,17 @@ ship_at :: proc(fleet: Fleet, loc: [2]int) -> (Ship, bool) {
 // todo: support rendering of shot cells
 show_fleet :: proc(fleet: Fleet) {
 	ship_chars := SHIP_CHARS
+	print_hline(show_labels = true)
 	for y in 0 ..< GRID_SIZE {
-		print_hline()
+		fmt.printf("%v ", y)
 		for x in 0 ..< GRID_SIZE {
 			ship, occupied := ship_at(fleet, {x, y})
 			char := ship_chars[ship.class] if occupied else ' '
 			fmt.printf("| %v ", char)
 		}
 		fmt.print("|\n")
+		print_hline()
 	}
-	print_hline()
 }
 
 read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> T {
