@@ -37,6 +37,7 @@ SHIP_CHARS: [ShipClass]rune : {
 }
 
 Ship :: struct {
+	placed: bool,
 	class:  ShipClass,
 	loc:    [2]int,
 	orient: Orientation,
@@ -132,7 +133,7 @@ place_fleet :: proc(player: ^Player) {
 		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
 		loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
 		orient := read_input("Enter ship orientation (v/h): ", parse_orient)
-		ship = {class, loc, orient}
+		ship = {true, class, loc, orient}
 	}
 }
 
