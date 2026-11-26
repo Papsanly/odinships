@@ -28,6 +28,14 @@ SHIP_SIZES: [ShipClass]int : {
 	.Carrier = 5,
 }
 
+SHIP_CHARS: [ShipClass]rune : {
+	.PatrolBoat = 'P',
+	.Submarine = 'S',
+	.Destroyer = 'D',
+	.Battleship = 'B',
+	.Carrier = 'C',
+}
+
 Ship :: struct {
 	class:  ShipClass,
 	loc:    [2]int,
@@ -55,8 +63,30 @@ start :: proc() {
 	fmt.println("Welcome to odinships - a battleships terminal game")
 }
 
-show_fleet :: proc(fleet: Fleet) {
+print_hline :: proc() {
+	for _ in 0 ..< 4 * GRID_SIZE + 1 {
+		fmt.print("-")
+	}
+	fmt.println()
+}
+
+ship_at :: proc(fleet: Fleet, loc: [2]int) -> (Ship, bool) {
 	// todo
+	return {}, false
+}
+
+show_fleet :: proc(fleet: Fleet) {
+	ship_chars := SHIP_CHARS
+	for y in 0 ..< GRID_SIZE {
+		print_hline()
+		for x in 0 ..< GRID_SIZE {
+			ship, occupied := ship_at(fleet, {x, y})
+			char := ship_chars[ship.class] if occupied else ' '
+			fmt.printf("| %v ", char)
+		}
+		fmt.print("|\n")
+	}
+	print_hline()
 }
 
 read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> T {
