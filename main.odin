@@ -132,21 +132,14 @@ ship_sunk :: proc(ship: Ship, shots: []Cell) -> bool {
 
 cell_rune :: proc(shooter: Player, opponent: ^Player, cell: Cell) -> rune {
 	ship_runes := SHIP_RUNES
+	shots := opponent.shots[:]
 	ship, occupied := ship_at(shooter.fleet, cell)
-	already_shot := cell_shot(opponent.shots[:], cell)
-	if occupied {
-		if already_shot {
-			if ship_sunk(ship, opponent.shots[:]) {
-				return '#'
-			}
-			return 'X'
-		}
-		return ship_runes[ship.class]
-	}
-	if already_shot {
-		return 'o'
-	}
-	return ' '
+	already_shot := cell_shot(shots, cell)
+	if !occupied && already_shot do return 'o'
+	if !occupied do return ' '
+	if !already_shot do return ship_runes[ship.class]
+	if ship_sunk(ship, shots) do return '#'
+	return 'X'
 }
 
 // todo: oponnent fleet
