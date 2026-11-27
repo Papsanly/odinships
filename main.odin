@@ -1,3 +1,5 @@
+// todo: handoffs
+
 package odinships
 
 import "core:fmt"
@@ -131,12 +133,12 @@ ship_sunk :: proc(ship: Ship, shots: []Cell) -> bool {
 cell_rune :: proc(shooter: Player, opponent: ^Player, cell: Cell) -> rune {
 	ship_runes := SHIP_RUNES
 	ship, occupied := ship_at(shooter.fleet, cell)
-	sunk := ship_sunk(ship, opponent.shots[:])
 	already_shot := cell_shot(opponent.shots[:], cell)
 	if occupied {
-		if sunk {
-			return '#'
-		} else if already_shot {
+		if already_shot {
+			if ship_sunk(ship, opponent.shots[:]) {
+				return '#'
+			}
 			return 'X'
 		}
 		return ship_runes[ship.class]
