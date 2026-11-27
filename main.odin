@@ -149,7 +149,7 @@ cell_rune :: proc(shooter: Player, opponent: ^Player, cell: Cell) -> rune {
 
 // todo: oponnent fleet
 // todo: reveal ships
-show_fleet :: proc(
+print_fleet :: proc(
 	shooter: Player,
 	opponent: ^Player,
 	show_opponent := false,
@@ -242,7 +242,7 @@ can_place_ship :: proc(ship: Ship, fleet: Fleet) -> bool {
 place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 	fmt.printfln("Player %v: place your fleet!", shooter.idx)
 	for &ship, class in shooter.fleet {
-		show_fleet(shooter^, opponent)
+		print_fleet(shooter^, opponent)
 		size := ship_size(class)
 		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
 		for {
@@ -258,7 +258,7 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 		}
 	}
 	fmt.printfln("Player %v fleet:", shooter.idx)
-	show_fleet(shooter^, opponent)
+	print_fleet(shooter^, opponent)
 }
 
 make_shot :: proc(shooter: ^Player, opponent: ^Player) {
