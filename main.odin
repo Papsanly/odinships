@@ -2,6 +2,7 @@ package odinships
 
 import "core:fmt"
 import "core:os"
+import "core:slice"
 
 GRID_SIZE :: 10
 MAX_ROUNDS :: GRID_SIZE * GRID_SIZE
@@ -29,7 +30,7 @@ SHIP_SIZES: [ShipClass]int : {
 	.Carrier = MAX_SHIP_SIZE,
 }
 
-SHIP_CHARS: [ShipClass]rune : {
+SHIP_RUNES: [ShipClass]rune : {
 	.PatrolBoat = 'P',
 	.Submarine = 'S',
 	.Destroyer = 'D',
@@ -37,10 +38,12 @@ SHIP_CHARS: [ShipClass]rune : {
 	.Carrier = 'C',
 }
 
+Cell :: [2]int
+
 Ship :: struct {
 	placed: bool,
 	class:  ShipClass,
-	loc:    [2]int,
+	cell:   Cell,
 	orient: Orientation,
 }
 
@@ -49,7 +52,7 @@ Fleet :: [ShipClass]Ship
 Player :: struct {
 	idx:   int,
 	fleet: Fleet,
-	shots: [dynamic; MAX_ROUNDS][2]int,
+	shots: [dynamic; MAX_ROUNDS]Cell,
 }
 
 Game :: struct {
@@ -80,7 +83,23 @@ start :: proc() {
 	fmt.println("Welcome to odinships - a battleships terminal game")
 }
 
-print_hline :: proc(show_labels := false) {
+ship_at :: proc(fleet: Fleet, cell: Cell) -> (Ship, bool) {
+	for ship in fleet {
+		if !ship.placed do continue
+		dx := cell.x - ship.cell.x
+		dy := cell.y - ship.cell.y
+		size := ship_size(ship)
+		if (ship.orient == .Vertical && dx == 0 && dy >= 0 && dy < size) ||
+		   (ship.orient == .Horizontal && dy == 0 && dx >= 0 && dx < size) {
+			return ship, true
+		}
+	}
+	return {}, false
+}
+
+// todo: oponnent fleet
+// todo: reveal ships
+print_hline :: proc(show_opponent: bool, reveal_ships: bool, show_labels := false) {
 	if show_labels {
 		fmt.print("  ")
 		for i in 0 ..< GRID_SIZE {
@@ -95,33 +114,56 @@ print_hline :: proc(show_labels := false) {
 	fmt.println()
 }
 
-ship_at :: proc(fleet: Fleet, loc: [2]int) -> (Ship, bool) {
-	for ship in fleet {
-		if !ship.placed do continue
-		dx := loc.x - ship.loc.x
-		dy := loc.y - ship.loc.y
-		size := ship_size(ship)
-		if (ship.orient == .Vertical && dx == 0 && dy >= 0 && dy < size) ||
-		   (ship.orient == .Horizontal && dy == 0 && dx >= 0 && dx < size) {
-			return ship, true
-		}
-	}
-	return {}, false
+cell_shot :: proc(shots: []Cell, cell: Cell) -> bool {
+	return slice.contains(shots, cell)
 }
 
-// todo: support rendering of shot cells
-show_fleet :: proc(fleet: Fleet) {
-	ship_chars := SHIP_CHARS
-	print_hline(show_labels = true)
+ship_sunk :: proc(ship: Ship, shots: []Cell) -> bool {
+	cells := ship_cells(ship)
+	for cell in cells {
+		if !cell_shot(shots, cell) {
+			return false
+		}
+	}
+	return true
+}
+
+cell_rune :: proc(shooter: Player, opponent: ^Player, cell: Cell) -> rune {
+	ship_runes := SHIP_RUNES
+	ship, occupied := ship_at(shooter.fleet, cell)
+	sunk := ship_sunk(ship, opponent.shots[:])
+	already_shot := cell_shot(opponent.shots[:], cell)
+	if occupied {
+		if sunk {
+			return '#'
+		} else if already_shot {
+			return 'X'
+		}
+		return ship_runes[ship.class]
+	}
+	if already_shot {
+		return 'o'
+	}
+	return ' '
+}
+
+// todo: oponnent fleet
+// todo: reveal ships
+show_fleet :: proc(
+	shooter: Player,
+	opponent: ^Player,
+	show_opponent := false,
+	reveal_ships := false,
+) {
+	print_hline(show_opponent, reveal_ships, show_labels = true)
 	for y in 0 ..< GRID_SIZE {
 		fmt.printf("%v ", y)
 		for x in 0 ..< GRID_SIZE {
-			ship, occupied := ship_at(fleet, {x, y})
-			char := ship_chars[ship.class] if occupied else ' '
-			fmt.printf("| %v ", char)
+			rune := cell_rune(shooter, opponent, {x, y})
+			fmt.printf("| %v ", rune)
 		}
 		fmt.print("|\n")
-		print_hline()
+		print_hline(show_opponent, reveal_ships)
 	}
 }
 
@@ -143,7 +185,7 @@ read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> 
 	}
 }
 
-parse_loc :: proc(bytes: []byte) -> ([2]int, bool) {
+parse_cell :: proc(bytes: []byte) -> (Cell, bool) {
 	if len(bytes) != 2 || bytes[0] < 'a' || bytes[0] > 'j' || bytes[1] < '0' || bytes[1] > '9' {
 		return {}, false
 	}
@@ -159,16 +201,16 @@ parse_orient :: proc(bytes: []byte) -> (Orientation, bool) {
 	return .Vertical if bytes[0] == 'v' else .Horizontal, true
 }
 
-ship_cells :: proc(ship: Ship) -> [dynamic; MAX_SHIP_SIZE][2]int {
-	res: [dynamic; MAX_SHIP_SIZE][2]int
+ship_cells :: proc(ship: Ship) -> [dynamic; MAX_SHIP_SIZE]Cell {
+	res: [dynamic; MAX_SHIP_SIZE]Cell
 	for i in 0 ..< ship_size(ship) {
-		loc: [2]int
+		cell: Cell
 		if ship.orient == .Vertical {
-			loc = {ship.loc.x, ship.loc.y + i}
+			cell = {ship.cell.x, ship.cell.y + i}
 		} else {
-			loc = {ship.loc.x + i, ship.loc.y}
+			cell = {ship.cell.x + i, ship.cell.y}
 		}
-		append(&res, loc)
+		append(&res, cell)
 	}
 	return res
 }
@@ -182,32 +224,32 @@ has_common_element :: proc(array1: []$T, array2: []T) -> bool {
 	return false
 }
 
-ship_intersects :: proc(ship: Ship, fleet: Fleet) -> bool {
+can_place_ship :: proc(ship: Ship, fleet: Fleet) -> bool {
 	size := ship_size(ship)
-	if (ship.orient == .Vertical && ship.loc.y + size > GRID_SIZE) ||
-	   (ship.orient == .Horizontal && ship.loc.x + size > GRID_SIZE) {
-		return true
+	if (ship.orient == .Vertical && ship.cell.y + size > GRID_SIZE) ||
+	   (ship.orient == .Horizontal && ship.cell.x + size > GRID_SIZE) {
+		return false
 	}
 	cells := ship_cells(ship)
 	for other in fleet {
 		if !other.placed do continue
 		other_cells := ship_cells(other)
-		if has_common_element(cells[:], other_cells[:]) do return true
+		if has_common_element(cells[:], other_cells[:]) do return false
 	}
-	return false
+	return true
 }
 
-place_fleet :: proc(player: ^Player) {
-	fmt.printfln("Player %v: place your fleet!", player.idx)
-	for &ship, class in player.fleet {
-		show_fleet(player.fleet)
+place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
+	fmt.printfln("Player %v: place your fleet!", shooter.idx)
+	for &ship, class in shooter.fleet {
+		show_fleet(shooter^, opponent)
 		size := ship_size(class)
 		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
 		for {
-			loc := read_input("Enter ship location (e.g. b4): ", parse_loc)
+			cell := read_input("Enter ship location (e.g. b4): ", parse_cell)
 			orient := read_input("Enter ship orientation (v/h): ", parse_orient)
-			new_ship := Ship{true, class, loc, orient}
-			if ship_intersects(new_ship, player.fleet) {
+			new_ship := Ship{true, class, cell, orient}
+			if !can_place_ship(new_ship, shooter.fleet) {
 				fmt.println("Invalid location. Try again.")
 				continue
 			}
@@ -215,8 +257,8 @@ place_fleet :: proc(player: ^Player) {
 			break
 		}
 	}
-	fmt.printfln("Player %v fleet:", player.idx)
-	show_fleet(player.fleet)
+	fmt.printfln("Player %v fleet:", shooter.idx)
+	show_fleet(shooter^, opponent)
 }
 
 make_shot :: proc(shooter: ^Player, opponent: ^Player) {
@@ -234,9 +276,9 @@ end :: proc(winner: Player) {
 
 run :: proc(game: ^Game) {
 	start()
-	place_fleet(&game.player1)
-	place_fleet(&game.player2)
 	shooter, opponent := &game.player1, &game.player2
+	place_fleet(shooter, opponent)
+	place_fleet(opponent, shooter)
 	for {
 		make_shot(shooter, opponent)
 		if is_winner(shooter^, opponent^) {
