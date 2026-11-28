@@ -118,14 +118,15 @@ ship_sunk :: proc(ship: Ship, shots: []Cell) -> bool {
 	return true
 }
 
-cell_rune :: proc(shooter: Player, opponent: ^Player, cell: Cell) -> rune {
+cell_rune :: proc(shooter: Player, opponent: ^Player, cell: Cell, reveal_ships: bool) -> rune {
 	ship_runes := SHIP_RUNES
 	shots := opponent.shots[:]
 	ship, occupied := ship_at(shooter.fleet, cell)
 	already_shot := cell_shot(shots, cell)
 	if !occupied && already_shot do return 'o'
 	if !occupied do return ' '
-	if !already_shot do return ship_runes[ship.class]
+	if !already_shot && reveal_ships do return ship_runes[ship.class]
+	if !already_shot do return ' '
 	if ship_sunk(ship, shots) do return '#'
 	return 'X'
 }
@@ -164,21 +165,15 @@ print_fleets_padding :: proc() {
 	}
 }
 
-print_fleet_row :: proc(shooter: Player, opponent: ^Player, y: int) {
+print_fleet_row :: proc(shooter: Player, opponent: ^Player, y: int, reveal_ships: bool) {
 	fmt.printf("%v ", y)
 	for x in 0 ..< GRID_SIZE {
-		fmt.printf("| %v ", cell_rune(shooter, opponent, {x, y}))
+		fmt.printf("| %v ", cell_rune(shooter, opponent, {x, y}, reveal_ships))
 	}
 	fmt.print("|")
 }
 
-// todo: reveal ships
-print_fleet :: proc(
-	shooter: ^Player,
-	opponent: ^Player,
-	show_opponent := false,
-	reveal_ships := false,
-) {
+print_fleet :: proc(shooter: ^Player, opponent: ^Player, show_opponent := false) {
 	if show_opponent {
 		print_titles()
 	}
@@ -195,10 +190,10 @@ print_fleet :: proc(
 	}
 	fmt.println()
 	for y in 0 ..< GRID_SIZE {
-		print_fleet_row(shooter^, opponent, y)
+		print_fleet_row(shooter^, opponent, y, reveal_ships = true)
 		if show_opponent {
 			print_fleets_padding()
-			print_fleet_row(opponent^, shooter, y)
+			print_fleet_row(opponent^, shooter, y, reveal_ships = false)
 		}
 		fmt.println()
 		print_hline()
