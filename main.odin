@@ -277,11 +277,12 @@ can_place_ship :: proc(ship: Ship, fleet: Fleet) -> bool {
 }
 
 place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
-	fmt.printfln("Player %v: place your fleet!", shooter.idx)
 	for &ship, class in shooter.fleet {
 		print_fleet(shooter, opponent)
 		size := ship_size(class)
-		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
+		fmt.printfln("Player %v: place your fleet!", shooter.idx)
+		fmt.printfln("Ship class: %v", class)
+		fmt.printfln("Ship size: %v", size)
 		for {
 			cell := read_input("Enter ship location (e.g. b4): ", parse_cell)
 			orient := read_input("Enter ship orientation (v/h): ", parse_orient)
