@@ -252,26 +252,15 @@ ship_cells :: proc(ship: Ship) -> [dynamic; MAX_SHIP_SIZE]Cell {
 	return res
 }
 
-has_common_element :: proc(array1: []$T, array2: []T) -> bool {
-	for item1 in array1 {
-		for item2 in array2 {
-			if item1 == item2 do return true
-		}
-	}
-	return false
+cell_in_bounds :: proc(cell: Cell) -> bool {
+	return 0 <= cell.x && cell.x < GRID_SIZE && 0 <= cell.y && cell.y < GRID_SIZE
 }
 
 can_place_ship :: proc(ship: Ship, fleet: Fleet) -> bool {
-	size := ship_size(ship)
-	if (ship.orient == .Vertical && ship.cell.y + size > GRID_SIZE) ||
-	   (ship.orient == .Horizontal && ship.cell.x + size > GRID_SIZE) {
-		return false
-	}
-	cells := ship_cells(ship)
-	for other in fleet {
-		if !other.placed do continue
-		other_cells := ship_cells(other)
-		if has_common_element(cells[:], other_cells[:]) do return false
+	for cell in ship_cells(ship) {
+		if !cell_in_bounds(cell) do return false
+		_, occupied := ship_at(fleet, cell)
+		if occupied do return false
 	}
 	return true
 }
