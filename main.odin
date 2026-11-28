@@ -20,6 +20,8 @@ ShipClass :: enum {
 	PatrolBoat,
 }
 
+stdin_buff: [256]byte
+
 MAX_SHIP_SIZE :: 5
 
 SHIP_SIZES: [ShipClass]int : {
@@ -161,15 +163,14 @@ print_fleet :: proc(
 }
 
 read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> T {
-	bytes: [256]byte
 	fmt.printf(prompt)
 	for {
-		n, err := os.read(os.stdin, bytes[:])
+		n, err := os.read(os.stdin, stdin_buff[:])
 		if err != nil {
 			fmt.print("Input reading error. Try again: ")
 			continue
 		}
-		res, ok := parse(bytes[:n - 1])
+		res, ok := parse(stdin_buff[:n - 1])
 		if !ok {
 			fmt.print("Input format error. Try again: ")
 			continue
@@ -255,9 +256,8 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 }
 
 handoff :: proc() {
-	bytes: [1]byte
 	fmt.println("Press enter to hand over to the next player")
-	os.read(os.stdin, bytes[:])
+	os.read(os.stdin, stdin_buff[:])
 	fmt.print("\x1b[2J\x1b[H")
 }
 
