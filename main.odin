@@ -6,6 +6,7 @@ import "core:slice"
 
 GRID_SIZE :: 10
 MAX_ROUNDS :: GRID_SIZE * GRID_SIZE
+FLEETS_PADDING :: 5
 
 Orientation :: enum {
 	Vertical = 1,
@@ -104,23 +105,6 @@ ship_at :: proc(fleet: Fleet, cell: Cell) -> (Ship, bool) {
 	return {}, false
 }
 
-// todo: oponnent fleet
-// todo: reveal ships
-print_hline :: proc(show_opponent: bool, reveal_ships: bool, show_labels := false) {
-	if show_labels {
-		fmt.print("  ")
-		for i in 0 ..< GRID_SIZE {
-			fmt.printf("  %v ", 'a' + rune(i))
-		}
-		fmt.println()
-	}
-	fmt.print("  ")
-	for _ in 0 ..< 4 * GRID_SIZE + 1 {
-		fmt.print("-")
-	}
-	fmt.println()
-}
-
 cell_shot :: proc(shots: []Cell, cell: Cell) -> bool {
 	return slice.contains(shots, cell)
 }
@@ -147,23 +131,83 @@ cell_rune :: proc(shooter: Player, opponent: ^Player, cell: Cell) -> rune {
 	return 'X'
 }
 
-// todo: oponnent fleet
+print_column_labels :: proc() {
+	fmt.print("  ")
+	for i in 0 ..< GRID_SIZE {
+		fmt.printf("  %v ", 'a' + rune(i))
+	}
+	fmt.print(" ")
+}
+
+print_hline :: proc() {
+	fmt.print("  ")
+	for _ in 0 ..< 4 * GRID_SIZE + 1 {
+		fmt.print("-")
+	}
+}
+
+print_titles :: proc() {
+	s1 := "You"
+	s2 := "Opponent"
+	for _ in 0 ..< 2 * GRID_SIZE + 2 - len(s1) / 2 {
+		fmt.print(" ")
+	}
+	fmt.print(s1)
+	for _ in 0 ..< 4 * GRID_SIZE + 2 - len(s1) / 2 - len(s2) / 2 + FLEETS_PADDING {
+		fmt.print(" ")
+	}
+	fmt.println(s2)
+}
+
+print_fleets_padding :: proc() {
+	for _ in 0 ..< FLEETS_PADDING {
+		fmt.print(" ")
+	}
+}
+
+print_fleet_row :: proc(shooter: Player, opponent: ^Player, y: int) {
+	fmt.printf("%v ", y)
+	for x in 0 ..< GRID_SIZE {
+		fmt.printf("| %v ", cell_rune(shooter, opponent, {x, y}))
+	}
+	fmt.print("|")
+}
+
 // todo: reveal ships
 print_fleet :: proc(
-	shooter: Player,
+	shooter: ^Player,
 	opponent: ^Player,
 	show_opponent := false,
 	reveal_ships := false,
 ) {
-	print_hline(show_opponent, reveal_ships, show_labels = true)
+	if show_opponent {
+		print_titles()
+	}
+	print_column_labels()
+	if show_opponent {
+		print_fleets_padding()
+		print_column_labels()
+	}
+	fmt.println()
+	print_hline()
+	if show_opponent {
+		print_fleets_padding()
+		print_hline()
+	}
+	fmt.println()
 	for y in 0 ..< GRID_SIZE {
-		fmt.printf("%v ", y)
-		for x in 0 ..< GRID_SIZE {
-			rune := cell_rune(shooter, opponent, {x, y})
-			fmt.printf("| %v ", rune)
+		print_fleet_row(shooter^, opponent, y)
+		if show_opponent {
+			print_fleets_padding()
+			print_fleet_row(opponent^, shooter, y)
 		}
-		fmt.print("|\n")
-		print_hline(show_opponent, reveal_ships)
+		fmt.println()
+		print_hline()
+		if show_opponent {
+			print_fleets_padding()
+			print_hline()
+		}
+		fmt.println()
 	}
 }
 
@@ -241,7 +285,7 @@ can_place_ship :: proc(ship: Ship, fleet: Fleet) -> bool {
 place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 	fmt.printfln("Player %v: place your fleet!", shooter.idx)
 	for &ship, class in shooter.fleet {
-		print_fleet(shooter^, opponent)
+		print_fleet(shooter, opponent)
 		size := ship_size(class)
 		fmt.printfln("Ship class: %v\nShip size: %v", class, size)
 		for {
@@ -258,7 +302,7 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 		cls()
 	}
 	fmt.printfln("Player %v fleet:", shooter.idx)
-	print_fleet(shooter^, opponent)
+	print_fleet(shooter, opponent)
 }
 
 handoff :: proc() {
