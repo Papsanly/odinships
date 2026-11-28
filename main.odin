@@ -62,6 +62,10 @@ Game :: struct {
 	player2: Player,
 }
 
+cls :: proc() {
+	fmt.print("\x1b[2J\x1b[H")
+}
+
 ship_size_from_ship :: proc(ship: Ship) -> int {
 	ship_sizes := SHIP_SIZES
 	return ship_sizes[ship.class]
@@ -82,6 +86,7 @@ init :: proc() -> Game {
 }
 
 start :: proc() {
+	cls()
 	fmt.println("Welcome to odinships - a battleships terminal game")
 }
 
@@ -250,6 +255,7 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 			ship = new_ship
 			break
 		}
+		cls()
 	}
 	fmt.printfln("Player %v fleet:", shooter.idx)
 	print_fleet(shooter^, opponent)
@@ -258,7 +264,10 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 handoff :: proc() {
 	fmt.println("Press enter to hand over to the next player")
 	os.read(os.stdin, stdin_buff[:])
-	fmt.print("\x1b[2J\x1b[H")
+	cls()
+	fmt.println("Press enter to start your turn")
+	os.read(os.stdin, stdin_buff[:])
+	cls()
 }
 
 make_shot :: proc(shooter: ^Player, opponent: ^Player) {
@@ -271,6 +280,7 @@ is_winner :: proc(shooter: Player, opponent: Player) -> bool {
 }
 
 end :: proc(winner: Player) {
+	cls()
 	fmt.printfln("Congratulations to player %v. You won!", winner.idx)
 }
 
@@ -280,6 +290,7 @@ run :: proc(game: ^Game) {
 	place_fleet(shooter, opponent)
 	handoff()
 	place_fleet(opponent, shooter)
+	handoff()
 	for {
 		make_shot(shooter, opponent)
 		if is_winner(shooter^, opponent^) {
@@ -287,6 +298,7 @@ run :: proc(game: ^Game) {
 			break
 		}
 		shooter, opponent = opponent, shooter
+		handoff()
 	}
 }
 
