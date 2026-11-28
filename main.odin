@@ -322,7 +322,6 @@ is_winner :: proc(shooter: ^Player, opponent: Player) -> bool {
 }
 
 end :: proc(winner: Player) {
-	cls()
 	fmt.printfln("Congratulations to player %v. You won!", winner.idx)
 }
 
