@@ -7,6 +7,7 @@ import "core:slice"
 GRID_SIZE :: 10
 MAX_ROUNDS :: GRID_SIZE * GRID_SIZE
 FLEETS_PADDING :: 5
+MAX_SHIP_SIZE :: 5
 
 Orientation :: enum {
 	Vertical = 1,
@@ -20,10 +21,6 @@ ShipClass :: enum {
 	Destroyer,
 	PatrolBoat,
 }
-
-stdin_buff: [256]byte
-
-MAX_SHIP_SIZE :: 5
 
 SHIP_SIZES: [ShipClass]int : {
 	.PatrolBoat = 2,
@@ -62,6 +59,8 @@ Game :: struct {
 	player1: Player,
 	player2: Player,
 }
+
+stdin_buff: [256]byte
 
 cls :: proc() {
 	fmt.print("\x1b[2J\x1b[H")
