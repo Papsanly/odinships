@@ -87,7 +87,7 @@ init :: proc() -> Game {
 
 start :: proc() {
 	cls()
-	fmt.println("Welcome to odinships - a battleships terminal game")
+	fmt.println("Welcome to odinships - a battleships terminal game!")
 }
 
 ship_at :: proc(fleet: Fleet, cell: Cell) -> (Ship, bool) {
