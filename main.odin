@@ -310,7 +310,19 @@ handoff :: proc() {
 }
 
 make_shot :: proc(shooter: ^Player, opponent: ^Player) {
-	// todo
+	print_fleet(shooter, opponent, show_opponent = true)
+	fmt.printfln("Player %v: make your shot!", shooter.idx)
+	for {
+		cell := read_input("Enter shot location (e.g. b4): ", parse_cell)
+		if slice.contains(shooter.shots[:], cell) {
+			fmt.println("You've already shot there. Try again.")
+			continue
+		}
+		append(&shooter.shots, cell)
+		break
+	}
+	cls()
+	print_fleet(shooter, opponent, show_opponent = true)
 }
 
 is_winner :: proc(shooter: ^Player, opponent: Player) -> bool {

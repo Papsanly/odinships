@@ -14,12 +14,12 @@ the stages should be defined by the parts of the game that i am not exactly sure
 
 - [x] remind myself how the game rules work
 - [x] design data structures
-- [ ] implement core algorithm
-- [ ] test it
+- [x] implement core algorithm
+- [x] test it
 
 ### 2. implement proper game loop
 
-- [ ] well, just do it
+- [x] well, just do it
 
 ### 3. try out sending messages over tcp
 
