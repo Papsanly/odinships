@@ -177,7 +177,7 @@ read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> 
 		}
 		res, ok := parse(stdin_buff[:n - 1])
 		if !ok {
-			fmt.print("Input format error. Try again: ")
+			fmt.print("Invalid format. Try again: ")
 			continue
 		}
 		return res
