@@ -318,9 +318,13 @@ make_shot :: proc(shooter: ^Player, opponent: ^Player) {
 	// todo
 }
 
-is_winner :: proc(shooter: Player, opponent: Player) -> bool {
-	// todo
-	return false
+is_winner :: proc(shooter: ^Player, opponent: Player) -> bool {
+	for ship in opponent.fleet {
+		if !ship_sunk(ship, shooter.shots[:]) {
+			return false
+		}
+	}
+	return true
 }
 
 end :: proc(winner: Player) {
@@ -337,7 +341,7 @@ run :: proc(game: ^Game) {
 	handoff()
 	for {
 		make_shot(shooter, opponent)
-		if is_winner(shooter^, opponent^) {
+		if is_winner(shooter, opponent^) {
 			end(shooter^)
 			break
 		}
