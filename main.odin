@@ -1,5 +1,3 @@
-// todo: handoffs
-
 package odinships
 
 import "core:fmt"
@@ -256,6 +254,13 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 	print_fleet(shooter^, opponent)
 }
 
+handoff :: proc() {
+	bytes: [1]byte
+	fmt.println("Press enter to hand over to the next player")
+	os.read(os.stdin, bytes[:])
+	fmt.print("\x1b[2J\x1b[H")
+}
+
 make_shot :: proc(shooter: ^Player, opponent: ^Player) {
 	// todo
 }
@@ -273,6 +278,7 @@ run :: proc(game: ^Game) {
 	start()
 	shooter, opponent := &game.player1, &game.player2
 	place_fleet(shooter, opponent)
+	handoff()
 	place_fleet(opponent, shooter)
 	for {
 		make_shot(shooter, opponent)
