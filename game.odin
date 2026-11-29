@@ -88,6 +88,9 @@ init :: proc() -> Game {
 start :: proc() {
 	cls()
 	fmt.println("Welcome to odinships - a battleships terminal game!")
+	fmt.println("Press enter to start")
+	os.read(os.stdin, stdin_buff[:])
+	cls()
 }
 
 ship_at :: proc(fleet: Fleet, cell: Cell) -> (Ship, bool) {
