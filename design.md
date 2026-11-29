@@ -23,9 +23,9 @@ the stages should be defined by the parts of the game that i am not exactly sure
 
 ### 3. try out sending messages over tcp
 
-- [ ] look for tcp server and client examples online in c
-- [ ] try to do the same in odin
-- [ ] test it on localhost and local network
+- [x] look for tcp server and client examples online in c
+- [x] try to do the same in odin
+- [x] test it on localhost and local network
 
 ### 4. put it all together
 
