@@ -6,7 +6,7 @@ import "core:slice"
 
 GRID_SIZE :: 10
 MAX_ROUNDS :: GRID_SIZE * GRID_SIZE
-FLEETS_PADDING :: 5
+PADDING :: 5
 MAX_SHIP_SIZE :: 5
 
 Orientation :: enum {
@@ -156,14 +156,14 @@ print_titles :: proc() {
 		fmt.print(" ")
 	}
 	fmt.print(s1)
-	for _ in 0 ..< 4 * GRID_SIZE + 2 - len(s1) / 2 - len(s2) / 2 + FLEETS_PADDING {
+	for _ in 0 ..< 4 * GRID_SIZE + 2 - len(s1) / 2 - len(s2) / 2 + PADDING {
 		fmt.print(" ")
 	}
 	fmt.println(s2)
 }
 
-print_fleets_padding :: proc() {
-	for _ in 0 ..< FLEETS_PADDING {
+print_padding :: proc() {
+	for _ in 0 ..< PADDING {
 		fmt.print(" ")
 	}
 }
@@ -182,26 +182,26 @@ print_fleet :: proc(shooter: ^Player, opponent: ^Player, show_opponent := false)
 	}
 	print_column_labels()
 	if show_opponent {
-		print_fleets_padding()
+		print_padding()
 		print_column_labels()
 	}
 	fmt.println()
 	print_hline()
 	if show_opponent {
-		print_fleets_padding()
+		print_padding()
 		print_hline()
 	}
 	fmt.println()
 	for y in 0 ..< GRID_SIZE {
 		print_fleet_row(shooter^, opponent, y, reveal_ships = true)
 		if show_opponent {
-			print_fleets_padding()
+			print_padding()
 			print_fleet_row(opponent^, shooter, y, reveal_ships = false)
 		}
 		fmt.println()
 		print_hline()
 		if show_opponent {
-			print_fleets_padding()
+			print_padding()
 			print_hline()
 		}
 		fmt.println()
