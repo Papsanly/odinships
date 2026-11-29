@@ -298,6 +298,12 @@ handoff :: proc() {
 	cls()
 }
 
+print_legend :: proc() {
+	fmt.println("o - miss")
+	fmt.println("X - hit")
+	fmt.println("# - sunk")
+}
+
 make_shot :: proc(shooter: ^Player, opponent: ^Player) {
 	print_fleet(shooter, opponent, show_opponent = true)
 	fmt.printfln("Player %v: make your shot!", shooter.idx)
@@ -312,6 +318,7 @@ make_shot :: proc(shooter: ^Player, opponent: ^Player) {
 	}
 	cls()
 	print_fleet(shooter, opponent, show_opponent = true)
+	print_legend()
 }
 
 is_winner :: proc(shooter: ^Player, opponent: Player) -> bool {
