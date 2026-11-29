@@ -11,33 +11,33 @@ tcp_echo_server :: proc(ip: string, port: int) {
 		return
 	}
 	endpoint := net.Endpoint{local_addr, port}
-	sock, listen_err := net.listen_tcp(endpoint)
+	listener, listen_err := net.listen_tcp(endpoint)
 	if listen_err != nil {
 		fmt.printfln("Failed to listen on TCP: %v", listen_err)
 		return
 	}
 	fmt.printfln("Listening on TCP: %s", net.endpoint_to_string(endpoint))
-	cli, source, accept_err := net.accept_tcp(sock)
+	conn, source, accept_err := net.accept_tcp(listener)
 	if accept_err != nil {
 		fmt.printfln("Failed to accept TCP connection: %v", accept_err)
 		return
 	}
 	fmt.printfln("Connected to %s", net.endpoint_to_string(source))
 	buffer: [256]u8
-	bytes_recv, recv_err := net.recv_tcp(cli, buffer[:])
+	bytes_recv, recv_err := net.recv_tcp(conn, buffer[:])
 	if recv_err != nil {
 		fmt.printfln("Failed to receive data: %v", recv_err)
 	}
 	received := buffer[:bytes_recv]
 	fmt.printfln("Server received [%d bytes]: %s", len(received), received)
-	bytes_sent, send_err := net.send_tcp(cli, received)
+	bytes_sent, send_err := net.send_tcp(conn, received)
 	if send_err != nil {
 		fmt.printfln("Failed to send data: %v", send_err)
 	}
 	sent := received[:bytes_sent]
 	fmt.printfln("Server sent [%d bytes]: %s", len(sent), sent)
-	net.close(cli)
-	net.close(sock)
+	net.close(conn)
+	net.close(listener)
 	fmt.println("Closed socket")
 }
 
