@@ -3,6 +3,11 @@ package odinships
 import "core:fmt"
 import "core:os"
 
+ok_or :: proc(failure: $F, value: $T, ok: bool) -> (T, F) {
+	if !ok do return value, failure
+	return value, nil
+}
+
 usage_error :: proc() {
 	fmt.eprintln("Usage: odinships [local | server | client]")
 	os.exit(2)
@@ -22,10 +27,15 @@ main :: proc() {
 	} else {
 		ip := "127.0.0.1"
 		port := 8050
+		err: EchoError
 		if mode == "server" {
-			tcp_echo_server(ip, port)
+			err = tcp_echo_server(ip, port)
 		} else {
-			tcp_echo_client(ip, port)
+			err = tcp_echo_client(ip, port)
+		}
+		if err != nil {
+			fmt.eprintfln("TCP Error: %v", err)
+			os.exit(1)
 		}
 	}
 }
