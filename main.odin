@@ -34,7 +34,7 @@ main :: proc() {
 			err = tcp_echo_client(ip, port)
 		}
 		if err != nil {
-			fmt.eprintfln("TCP Error: %v", err)
+			fmt.eprintfln("Echo Error: %v", err)
 			os.exit(1)
 		}
 	}
