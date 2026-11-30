@@ -48,6 +48,7 @@ tcp_echo_client :: proc(ip: string, port: int) -> (err: EchoError) {
 		fmt.println("Closed connection")
 	}
 	buffer: [256]u8
+	fmt.print("Message: ")
 	n := os.read(os.stdin, buffer[:]) or_return
 	data := buffer[:n]
 	bytes_sent := net.send_tcp(conn, data) or_return
