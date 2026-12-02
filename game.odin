@@ -60,8 +60,6 @@ Game :: struct {
 	player2: Player,
 }
 
-stdin_buff: [256]byte
-
 cls :: proc() {
 	fmt.print("\x1b[2J\x1b[H")
 }
@@ -86,10 +84,11 @@ init :: proc() -> Game {
 }
 
 start :: proc() {
+	buffer: [256]byte
 	cls()
 	fmt.println("Welcome to odinships - a battleships terminal game!")
 	fmt.println("Press enter to start")
-	os.read(os.stdin, stdin_buff[:])
+	os.read(os.stdin, buffer[:])
 	cls()
 }
 
@@ -209,14 +208,15 @@ print_fleet :: proc(shooter: ^Player, opponent: ^Player, show_opponent := false)
 }
 
 read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> T {
+	buffer: [256]byte
 	fmt.printf(prompt)
 	for {
-		n, err := os.read(os.stdin, stdin_buff[:])
+		n, err := os.read(os.stdin, buffer[:])
 		if err != nil {
 			fmt.print("Input reading error. Try again: ")
 			continue
 		}
-		res, ok := parse(stdin_buff[:n - 1])
+		res, ok := parse(buffer[:n - 1])
 		if !ok {
 			fmt.print("Invalid format. Try again: ")
 			continue
@@ -293,11 +293,12 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 }
 
 handoff :: proc() {
+	buffer: [256]byte
 	fmt.println("Press enter to hand over to the next player")
-	os.read(os.stdin, stdin_buff[:])
+	os.read(os.stdin, buffer[:])
 	cls()
 	fmt.println("Press enter to start your turn")
-	os.read(os.stdin, stdin_buff[:])
+	os.read(os.stdin, buffer[:])
 	cls()
 }
 
