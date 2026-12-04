@@ -22,20 +22,22 @@ ShipClass :: enum {
 	PatrolBoat,
 }
 
-SHIP_SIZES: [ShipClass]int : {
+@(rodata)
+ship_sizes: [ShipClass]int = {
 	.PatrolBoat = 2,
-	.Submarine = 3,
-	.Destroyer = 3,
+	.Submarine  = 3,
+	.Destroyer  = 3,
 	.Battleship = 4,
-	.Carrier = MAX_SHIP_SIZE,
+	.Carrier    = MAX_SHIP_SIZE,
 }
 
-SHIP_RUNES: [ShipClass]rune : {
+@(rodata)
+ship_runes: [ShipClass]rune = {
 	.PatrolBoat = 'P',
-	.Submarine = 'S',
-	.Destroyer = 'D',
+	.Submarine  = 'S',
+	.Destroyer  = 'D',
 	.Battleship = 'B',
-	.Carrier = 'C',
+	.Carrier    = 'C',
 }
 
 Cell :: [2]int
@@ -64,21 +66,6 @@ cls :: proc() {
 	fmt.print("\x1b[2J\x1b[H")
 }
 
-ship_size_from_ship :: proc(ship: Ship) -> int {
-	ship_sizes := SHIP_SIZES
-	return ship_sizes[ship.class]
-}
-
-ship_size_from_class :: proc(class: ShipClass) -> int {
-	ship_sizes := SHIP_SIZES
-	return ship_sizes[class]
-}
-
-ship_size :: proc {
-	ship_size_from_class,
-	ship_size_from_ship,
-}
-
 init :: proc() -> Game {
 	return {player1 = {idx = 1}, player2 = {idx = 2}}
 }
@@ -97,7 +84,7 @@ ship_at :: proc(fleet: Fleet, cell: Cell) -> (Ship, bool) {
 		if !ship.placed do continue
 		dx := cell.x - ship.cell.x
 		dy := cell.y - ship.cell.y
-		size := ship_size(ship)
+		size := ship_sizes[ship.class]
 		if (ship.orient == .Vertical && dx == 0 && dy >= 0 && dy < size) ||
 		   (ship.orient == .Horizontal && dy == 0 && dx >= 0 && dx < size) {
 			return ship, true
@@ -121,7 +108,6 @@ ship_sunk :: proc(ship: Ship, shots: []Cell) -> bool {
 }
 
 cell_rune :: proc(shooter: Player, opponent: ^Player, cell: Cell, reveal_ships: bool) -> rune {
-	ship_runes := SHIP_RUNES
 	shots := opponent.shots[:]
 	ship, occupied := ship_at(shooter.fleet, cell)
 	already_shot := cell_shot(shots, cell)
@@ -243,7 +229,7 @@ parse_orient :: proc(bytes: []byte) -> (Orientation, bool) {
 
 ship_cells :: proc(ship: Ship) -> [dynamic; MAX_SHIP_SIZE]Cell {
 	res: [dynamic; MAX_SHIP_SIZE]Cell
-	for i in 0 ..< ship_size(ship) {
+	for i in 0 ..< ship_sizes[ship.class] {
 		cell: Cell
 		if ship.orient == .Vertical {
 			cell = {ship.cell.x, ship.cell.y + i}
@@ -271,7 +257,7 @@ can_place_ship :: proc(ship: Ship, fleet: Fleet) -> bool {
 place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 	for &ship, class in shooter.fleet {
 		print_fleet(shooter, opponent)
-		size := ship_size(class)
+		size := ship_sizes[class]
 		fmt.printfln("Player %v: place your fleet!", shooter.idx)
 		fmt.printfln("Ship class: %v", class)
 		fmt.printfln("Ship size: %v", size)
