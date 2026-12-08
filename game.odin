@@ -9,19 +9,6 @@ MAX_ROUNDS :: GRID_SIZE * GRID_SIZE
 PADDING :: 5
 MAX_SHIP_SIZE :: 5
 
-Orientation :: enum {
-	Vertical = 1,
-	Horizontal,
-}
-
-ShipClass :: enum {
-	Carrier = 1,
-	Battleship,
-	Submarine,
-	Destroyer,
-	PatrolBoat,
-}
-
 @(rodata)
 ship_sizes: [ShipClass]int = {
 	.PatrolBoat = 2,
@@ -38,6 +25,19 @@ ship_runes: [ShipClass]rune = {
 	.Destroyer  = 'D',
 	.Battleship = 'B',
 	.Carrier    = 'C',
+}
+
+Orientation :: enum {
+	Vertical = 1,
+	Horizontal,
+}
+
+ShipClass :: enum {
+	Carrier = 1,
+	Battleship,
+	Submarine,
+	Destroyer,
+	PatrolBoat,
 }
 
 Cell :: [2]int
