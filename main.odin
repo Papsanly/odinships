@@ -13,22 +13,41 @@ usage_error :: proc() {
 	os.exit(2)
 }
 
-main :: proc() {
+Mode :: enum {
+	Local,
+	Server,
+	Client,
+}
+
+parse_args :: proc() -> Mode {
 	if len(os.args) != 2 {
 		usage_error()
 	}
 	mode := os.args[1]
-	if mode != "local" && mode != "server" && mode != "client" {
+	switch mode {
+	case "local":
+		return .Local
+	case "server":
+		return .Server
+	case "client":
+		return .Client
+	case:
 		usage_error()
 	}
-	if mode == "local" {
+	unreachable()
+}
+
+
+main :: proc() {
+	mode := parse_args()
+	if mode == .Local {
 		game := init()
 		run(&game)
 	} else {
 		ip := "127.0.0.1"
 		port := 8050
 		err: EchoError
-		if mode == "server" {
+		if mode == .Server {
 			err = tcp_echo_server(ip, port)
 		} else {
 			err = tcp_echo_client(ip, port)
