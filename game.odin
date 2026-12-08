@@ -159,15 +159,19 @@ print_padding :: proc() {
 	}
 }
 
-print_fleet_row :: proc(shooter: Player, opponent: ^Player, y: int, reveal_ships: bool) {
+print_fleet_row :: proc(runes: [GRID_SIZE]rune, y: int) {
 	fmt.printf("%v ", y)
 	for x in 0 ..< GRID_SIZE {
-		fmt.printf("| %v ", cell_rune(shooter, opponent, {x, y}, reveal_ships))
+		fmt.printf("| %v ", runes[x])
 	}
 	fmt.print("|")
 }
 
-print_fleet :: proc(shooter: ^Player, opponent: ^Player, show_opponent := false) {
+print_fleet_runes :: proc(
+	shooter: [GRID_SIZE][GRID_SIZE]rune,
+	opponent: [GRID_SIZE][GRID_SIZE]rune,
+	show_opponent := false,
+) {
 	if show_opponent {
 		print_titles()
 	}
@@ -184,10 +188,10 @@ print_fleet :: proc(shooter: ^Player, opponent: ^Player, show_opponent := false)
 	}
 	fmt.println()
 	for y in 0 ..< GRID_SIZE {
-		print_fleet_row(shooter^, opponent, y, reveal_ships = true)
+		print_fleet_row(shooter[y], y)
 		if show_opponent {
 			print_padding()
-			print_fleet_row(opponent^, shooter, y, reveal_ships = false)
+			print_fleet_row(opponent[y], y)
 		}
 		fmt.println()
 		print_hline()
@@ -197,6 +201,31 @@ print_fleet :: proc(shooter: ^Player, opponent: ^Player, show_opponent := false)
 		}
 		fmt.println()
 	}
+}
+
+player_runes :: proc(
+	shooter: Player,
+	opponent: ^Player,
+	reveal_ships := true,
+) -> [GRID_SIZE][GRID_SIZE]rune {
+	res: [GRID_SIZE][GRID_SIZE]rune
+	for y in 0 ..< GRID_SIZE {
+		for x in 0 ..< GRID_SIZE {
+			res[y][x] = cell_rune(shooter, opponent, {x, y}, reveal_ships)
+		}
+	}
+	return res
+}
+
+print_fleet_players :: proc(shooter: ^Player, opponent: ^Player, show_opponent := false) {
+	shooter_runes := player_runes(shooter^, opponent)
+	opponent_runes := player_runes(opponent^, shooter, reveal_ships = false)
+	print_fleet_runes(shooter_runes, opponent_runes, show_opponent)
+}
+
+print_fleet :: proc {
+	print_fleet_players,
+	print_fleet_runes,
 }
 
 read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> T {
