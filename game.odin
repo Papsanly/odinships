@@ -70,12 +70,16 @@ init :: proc() -> Game {
 	return {player1 = {idx = 1}, player2 = {idx = 2}}
 }
 
-start :: proc() {
+wait_for_input :: proc() {
 	buffer: [256]byte
+	os.read(os.stdin, buffer[:])
+}
+
+start :: proc() {
 	cls()
 	fmt.println("Welcome to odinships - a battleships terminal game!")
 	fmt.println("Press enter to start")
-	os.read(os.stdin, buffer[:])
+	wait_for_input()
 	cls()
 }
 
@@ -279,12 +283,11 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 }
 
 handoff :: proc() {
-	buffer: [256]byte
 	fmt.println("Press enter to hand over to the next player")
-	os.read(os.stdin, buffer[:])
+	wait_for_input()
 	cls()
 	fmt.println("Press enter to start your turn")
-	os.read(os.stdin, buffer[:])
+	wait_for_input()
 	cls()
 }
 
