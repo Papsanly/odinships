@@ -1,3 +1,5 @@
+// todo: support persistance
+
 package odinships
 
 import "core:fmt"
