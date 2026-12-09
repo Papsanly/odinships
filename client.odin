@@ -82,7 +82,6 @@ client_init :: proc() -> (res: net.TCP_Socket, err: App_Error) {
 	server_address := string(buffer[:n - 1])
 	conn := net.dial_tcp(server_address, SERVER_PORT) or_return
 	fmt.printfln("Connected to %v:%v", server_address, SERVER_PORT)
-	wait_for_another_player(conn) or_return
 	return conn, nil
 }
 
@@ -95,6 +94,7 @@ client_run :: proc() -> App_Error {
 	conn := client_init() or_return
 	defer client_destroy(conn)
 	client_place_fleet(conn) or_return
+	wait_for_another_player(conn) or_return
 	for {
 		client_make_shot(conn) or_return
 		message := recv_message(conn) or_return
