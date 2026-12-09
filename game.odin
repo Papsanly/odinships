@@ -12,7 +12,7 @@ PADDING :: 5
 MAX_SHIP_SIZE :: 5
 
 @(rodata)
-ship_sizes: [ShipClass]int = {
+ship_sizes: [Ship_Class]int = {
 	.PatrolBoat = 2,
 	.Submarine  = 3,
 	.Destroyer  = 3,
@@ -21,7 +21,7 @@ ship_sizes: [ShipClass]int = {
 }
 
 @(rodata)
-ship_runes: [ShipClass]rune = {
+ship_runes: [Ship_Class]rune = {
 	.PatrolBoat = 'P',
 	.Submarine  = 'S',
 	.Destroyer  = 'D',
@@ -34,7 +34,7 @@ Orientation :: enum {
 	Horizontal,
 }
 
-ShipClass :: enum {
+Ship_Class :: enum {
 	Carrier = 1,
 	Battleship,
 	Submarine,
@@ -48,12 +48,12 @@ Grid :: [GRID_SIZE][GRID_SIZE]rune
 
 Ship :: struct {
 	placed: bool,
-	class:  ShipClass,
+	class:  Ship_Class,
 	cell:   Cell,
 	orient: Orientation,
 }
 
-Fleet :: [ShipClass]Ship
+Fleet :: [Ship_Class]Ship
 
 Player :: struct {
 	idx:   int,
