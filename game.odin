@@ -221,21 +221,23 @@ print_fleet :: proc {
 	print_fleet_grid,
 }
 
-read_input :: proc(prompt: string, parse: proc(bytes: []byte) -> ($T, bool)) -> T {
+read_input :: proc(
+	prompt: string,
+	parse: proc(bytes: []byte) -> ($T, bool),
+) -> (
+	res: T,
+	err: App_Error,
+) {
 	buffer: [256]byte
 	fmt.printf(prompt)
 	for {
-		n, err := os.read(os.stdin, buffer[:])
-		if err != nil {
-			fmt.print("Input reading error. Try again: ")
-			continue
-		}
+		n := os.read(os.stdin, buffer[:]) or_return
 		res, ok := parse(buffer[:n - 1])
 		if !ok {
-			fmt.print("Invalid format. Try again: ")
+			fmt.print("Invalid input. Try again: ")
 			continue
 		}
-		return res
+		return res, nil
 	}
 }
 
@@ -282,7 +284,7 @@ can_place_ship :: proc(ship: Ship, fleet: Fleet) -> bool {
 	return true
 }
 
-place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
+place_fleet :: proc(shooter: ^Player, opponent: ^Player) -> App_Error {
 	for &ship, class in shooter.fleet {
 		print_fleet(shooter, opponent)
 		size := ship_sizes[class]
@@ -290,8 +292,8 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 		fmt.printfln("Ship class: %v", class)
 		fmt.printfln("Ship size: %v", size)
 		for {
-			cell := read_input("Enter ship location (e.g. b4): ", parse_cell)
-			orient := read_input("Enter ship orientation (v/h): ", parse_orient)
+			cell := read_input("Enter ship location (e.g. b4): ", parse_cell) or_return
+			orient := read_input("Enter ship orientation (v/h): ", parse_orient) or_return
 			new_ship := Ship{true, class, cell, orient}
 			if !can_place_ship(new_ship, shooter.fleet) {
 				fmt.println("Invalid location. Try again.")
@@ -304,6 +306,7 @@ place_fleet :: proc(shooter: ^Player, opponent: ^Player) {
 	}
 	fmt.printfln("Player %v fleet:", shooter.idx)
 	print_fleet(shooter, opponent)
+	return nil
 }
 
 handoff :: proc() {
@@ -321,11 +324,11 @@ print_legend :: proc() {
 	fmt.println("# - sunk")
 }
 
-make_shot :: proc(shooter: ^Player, opponent: ^Player) {
+make_shot :: proc(shooter: ^Player, opponent: ^Player) -> App_Error {
 	print_fleet(shooter, opponent, show_opponent = true)
 	fmt.printfln("Player %v: make your shot!", shooter.idx)
 	for {
-		cell := read_input("Enter shot location (e.g. b4): ", parse_cell)
+		cell := read_input("Enter shot location (e.g. b4): ", parse_cell) or_return
 		if slice.contains(shooter.shots[:], cell) {
 			fmt.println("You've already shot there. Try again.")
 			continue
@@ -336,6 +339,7 @@ make_shot :: proc(shooter: ^Player, opponent: ^Player) {
 	cls()
 	print_fleet(shooter, opponent, show_opponent = true)
 	print_legend()
+	return nil
 }
 
 is_winner :: proc(shooter: ^Player, opponent: Player) -> bool {
@@ -351,15 +355,16 @@ end :: proc(winner: Player) {
 	fmt.printfln("Congratulations to player %v. You won!", winner.idx)
 }
 
-run :: proc(game: ^Game) {
+run :: proc() -> App_Error {
+	game := init()
 	start()
 	shooter, opponent := &game.player1, &game.player2
-	place_fleet(shooter, opponent)
+	place_fleet(shooter, opponent) or_return
 	handoff()
-	place_fleet(opponent, shooter)
+	place_fleet(opponent, shooter) or_return
 	handoff()
 	for {
-		make_shot(shooter, opponent)
+		make_shot(shooter, opponent) or_return
 		if is_winner(shooter, opponent^) {
 			end(shooter^)
 			break
@@ -367,4 +372,5 @@ run :: proc(game: ^Game) {
 		shooter, opponent = opponent, shooter
 		handoff()
 	}
+	return nil
 }
