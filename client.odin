@@ -27,7 +27,6 @@ client_print_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
 	return nil
 }
 
-
 client_place_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
 	for class in Ship_Class {
 		client_print_fleet(conn) or_return
