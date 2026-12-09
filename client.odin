@@ -69,7 +69,7 @@ client_end :: proc(m: Message) -> App_Error {
 	return nil
 }
 
-wait_for_another_player :: proc(conn: net.TCP_Socket) -> App_Error {
+wait_for_opponent :: proc(conn: net.TCP_Socket) -> App_Error {
 	// todo
 	return nil
 }
@@ -94,7 +94,7 @@ client_run :: proc() -> App_Error {
 	conn := client_init() or_return
 	defer client_destroy(conn)
 	client_place_fleet(conn) or_return
-	wait_for_another_player(conn) or_return
+	wait_for_opponent(conn) or_return
 	for {
 		client_make_shot(conn) or_return
 		message := recv_message(conn) or_return
