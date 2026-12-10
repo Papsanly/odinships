@@ -91,7 +91,10 @@ server_place_fleet_task :: proc(task: ^Place_Fleet_Task) {
 	task.err = server_place_fleet(task.shooter, task.opponent)
 }
 
-place_fleet_parallel :: proc(player1: ^Server_Player, player2: ^Server_Player) -> App_Error {
+server_place_fleet_parallel :: proc(
+	player1: ^Server_Player,
+	player2: ^Server_Player,
+) -> App_Error {
 	task1 := Place_Fleet_Task{player1, player2, nil}
 	task2 := Place_Fleet_Task{player2, player1, nil}
 	thread1 := thread.create_and_start_with_poly_data(&task1, server_place_fleet_task)
@@ -135,7 +138,7 @@ server_run :: proc() -> App_Error {
 	defer server_destroy(server)
 	shooter, opponent := &server.player1, &server.player2
 
-	place_fleet_parallel(shooter, opponent) or_return
+	server_place_fleet_parallel(shooter, opponent) or_return
 	for {
 		send_message(shooter.conn, .Continue) or_return
 		server_make_shot(shooter, opponent) or_return
