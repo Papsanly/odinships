@@ -50,6 +50,7 @@ client_place_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
 			break
 		}
 	}
+	cls()
 	fmt.println("Your fleet:")
 	client_print_fleet(conn) or_return
 	return nil
