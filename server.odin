@@ -29,7 +29,7 @@ server_recv_input :: proc(
 		// todo: receive length prefixed packets
 		n := net.recv_tcp(conn, buffer[:]) or_return
 		if n == 0 do return {}, Connection_Closed_Error{}
-		parsed, ok := parse(buffer[:n - 1])
+		parsed, ok := parse(buffer[:n])
 		if !ok {
 			send_message(conn, .Error) or_return
 			continue
