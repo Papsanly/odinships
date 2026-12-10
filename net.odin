@@ -15,8 +15,9 @@ Message :: enum byte {
 	Lost,
 }
 
-send_data :: proc(conn: net.TCP_Socket, data: ^$T) -> (int, App_Error) {
-	return net.send_tcp(conn, mem.ptr_to_bytes(data))
+send_data :: proc(conn: net.TCP_Socket, data: ^$T) -> App_Error {
+	net.send_tcp(conn, mem.ptr_to_bytes(data)) or_return
+	return nil
 }
 
 // todo: fix not all bytes being received
