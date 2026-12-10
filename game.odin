@@ -286,9 +286,9 @@ can_place_ship :: proc(ship: Ship, fleet: Fleet) -> bool {
 
 place_fleet :: proc(shooter: ^Player, opponent: ^Player) -> App_Error {
 	for &ship, class in shooter.fleet {
+		fmt.printfln("Player %v: place your fleet!", shooter.idx)
 		print_fleet(shooter, opponent)
 		size := ship_sizes[class]
-		fmt.printfln("Player %v: place your fleet!", shooter.idx)
 		fmt.printfln("Ship class: %v", class)
 		fmt.printfln("Ship size: %v", size)
 		for {

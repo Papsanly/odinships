@@ -30,9 +30,10 @@ client_print_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
 
 client_place_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
 	for class in Ship_Class {
+		cls()
+		fmt.println("Place your fleet!")
 		client_print_fleet(conn) or_return
 		size := ship_sizes[class]
-		fmt.println("Place your fleet!")
 		fmt.printfln("Ship class: %v", class)
 		fmt.printfln("Ship size: %v", size)
 		for {
@@ -47,7 +48,6 @@ client_place_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
 			}
 			break
 		}
-		cls()
 	}
 	fmt.println("Your fleet:")
 	client_print_fleet(conn) or_return
@@ -79,9 +79,14 @@ wait_for_opponent :: proc(conn: net.TCP_Socket) -> App_Error {
 	return nil
 }
 
+client_start :: proc() {
+	cls()
+	fmt.println("Welcome to odinships - a battleships terminal game! (tcp client)")
+}
+
 client_init :: proc() -> (res: net.TCP_Socket, err: App_Error) {
 	buffer: [256]byte
-	start()
+	client_start()
 	fmt.print("Enter server host: ")
 	n := os.read(os.stdin, buffer[:]) or_return
 	server_address := string(buffer[:n - 1])
