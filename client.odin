@@ -5,6 +5,7 @@ import "core:net"
 import "core:os"
 
 client_send_input :: proc(conn: net.TCP_Socket, prompt: string) -> App_Error {
+	fmt.print(prompt)
 	buffer: [256]byte
 	for {
 		read_n := os.read(os.stdin, buffer[:]) or_return
