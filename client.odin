@@ -24,7 +24,8 @@ client_send_input :: proc(conn: net.TCP_Socket, prompt: string) -> App_Error {
 }
 
 client_print_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
-	// todo
+	shooter_grid := recv_data(Grid, conn) or_return
+	print_fleet(shooter_grid, {})
 	return nil
 }
 
