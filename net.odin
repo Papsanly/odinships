@@ -19,12 +19,20 @@ send_data :: proc(conn: net.TCP_Socket, data: ^$T) -> App_Error {
 	return nil
 }
 
-// todo: fix not all bytes being received
-recv_data :: proc(conn: net.TCP_Socket, data: ^$T) -> (int, App_Error) {
-	buffer := mem.ptr_to_bytes(data)
-	n := net.recv_tcp(conn, buffer) or_return
-	if n == 0 do return 0, Connection_Closed_Error{}
-	return n, nil
+recv_exact :: proc(conn: net.TCP_Socket, buffer: []byte) -> App_Error {
+	for received := 0; received < len(buffer); {
+		n := net.recv_tcp(conn, buffer[received:]) or_return
+		if n == 0 do return Connection_Closed_Error{}
+		received += n
+	}
+	return nil
+}
+
+recv_data :: proc($T: typeid, conn: net.TCP_Socket) -> (res: T, err: App_Error) {
+	data: T
+	buffer := mem.ptr_to_bytes(&data)
+	recv_exact(conn, buffer) or_return
+	return data, nil
 }
 
 send_message :: proc(conn: net.TCP_Socket, m: Message) -> App_Error {
