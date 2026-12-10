@@ -28,8 +28,9 @@ recv_data :: proc(conn: net.TCP_Socket, data: ^$T) -> (int, App_Error) {
 	return n, nil
 }
 
-send_message :: proc(conn: net.TCP_Socket, m: Message) -> (int, App_Error) {
-	return net.send_tcp(conn, {byte(m)})
+send_message :: proc(conn: net.TCP_Socket, m: Message) -> App_Error {
+	net.send_tcp(conn, {byte(m)}) or_return
+	return nil
 }
 
 recv_message :: proc(conn: net.TCP_Socket) -> (res: Message, err: App_Error) {
