@@ -101,15 +101,15 @@ client_destroy :: proc(conn: net.TCP_Socket) {
 client_run :: proc() -> App_Error {
 	conn := client_init() or_return
 	defer client_destroy(conn)
-	client_place_fleet(conn) or_return
 	wait_for_opponent(conn) or_return
+	client_place_fleet(conn) or_return
 	for {
-		client_make_shot(conn) or_return
 		message := recv_message(conn) or_return
 		if message != .Continue {
 			client_end(message) or_return
 			break
 		}
+		client_make_shot(conn) or_return
 	}
 	return nil
 }

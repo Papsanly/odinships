@@ -98,7 +98,6 @@ server_init :: proc() -> (res: Server_Game, err: App_Error) {
 
 	conn1, source1 := net.accept_tcp(listener) or_return
 	fmt.printfln("Player 1 connected [%v]", net.endpoint_to_string(source1))
-	send_message(conn1, .Wait) or_return
 
 	conn2, source2 := net.accept_tcp(listener) or_return
 	fmt.printfln("Player 2 connected [%v]", net.endpoint_to_string(source2))
@@ -134,14 +133,12 @@ server_run :: proc() -> App_Error {
 	if task2.err != nil do return task2.err
 
 	for {
+		send_message(shooter.conn, .Continue) or_return
 		server_make_shot(shooter, opponent) or_return
 		if is_winner(shooter, opponent^) {
 			send_message(shooter.conn, .Won) or_return
 			send_message(opponent.conn, .Lost) or_return
 			break
-		} else {
-			send_message(shooter.conn, .Continue) or_return
-			send_message(opponent.conn, .Continue) or_return
 		}
 		shooter, opponent = opponent, shooter
 	}

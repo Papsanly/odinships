@@ -9,7 +9,6 @@ SERVER_PORT :: 8050
 Message :: enum byte {
 	Error,
 	Ok,
-	Wait,
 	Continue,
 	Won,
 	Lost,
@@ -36,12 +35,8 @@ send_message :: proc(conn: net.TCP_Socket, m: Message) -> App_Error {
 recv_message :: proc(conn: net.TCP_Socket) -> (res: Message, err: App_Error) {
 	buffer: [1]byte
 	n := net.recv_tcp(conn, buffer[:]) or_return
-	if n == 0 {
-		return nil, Connection_Closed_Error{}
-	}
+	if n == 0 do return nil, Connection_Closed_Error{}
 	message := Message(buffer[0])
-	if !reflect.enum_value_has_name(message) {
-		return nil, Protocol_Error{}
-	}
+	if !reflect.enum_value_has_name(message) do return nil, Protocol_Error{}
 	return message, nil
 }
