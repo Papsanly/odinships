@@ -232,12 +232,12 @@ read_input :: proc(
 	fmt.printf(prompt)
 	for {
 		n := os.read(os.stdin, buffer[:]) or_return
-		res, ok := parse(buffer[:n - 1])
+		parsed, ok := parse(buffer[:n - 1])
 		if !ok {
 			fmt.print("Invalid input. Try again: ")
 			continue
 		}
-		return res, nil
+		return parsed, nil
 	}
 }
 
