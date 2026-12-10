@@ -3,6 +3,7 @@ package odinships
 import "core:fmt"
 import "core:net"
 import "core:slice"
+import "core:thread"
 
 Server_Player :: struct {
 	using player: Player,
@@ -80,6 +81,16 @@ server_make_shot :: proc(shooter: ^Server_Player, opponent: ^Server_Player) -> A
 	return nil
 }
 
+Place_Fleet_Task :: struct {
+	shooter:  ^Server_Player,
+	opponent: ^Server_Player,
+	err:      App_Error,
+}
+
+server_place_fleet_task :: proc(task: ^Place_Fleet_Task) {
+	task.err = server_place_fleet(task.shooter, task.opponent)
+}
+
 server_init :: proc() -> (res: Server_Game, err: App_Error) {
 	endpoint := net.Endpoint{net.IP4_Any, SERVER_PORT}
 	listener := net.listen_tcp(endpoint) or_return
@@ -113,9 +124,15 @@ server_run :: proc() -> App_Error {
 	defer server_destroy(server)
 	shooter, opponent := &server.player1, &server.player2
 
-	// todo: parallel placement
-	server_place_fleet(shooter, opponent) or_return
-	server_place_fleet(opponent, shooter) or_return
+	task1 := Place_Fleet_Task{shooter, opponent, nil}
+	task2 := Place_Fleet_Task{opponent, shooter, nil}
+	thread1 := thread.create_and_start_with_poly_data(&task1, server_place_fleet_task)
+	thread2 := thread.create_and_start_with_poly_data(&task2, server_place_fleet_task)
+	thread.destroy(thread1)
+	thread.destroy(thread2)
+	if task1.err != nil do return task1.err
+	if task2.err != nil do return task2.err
+
 	for {
 		server_make_shot(shooter, opponent) or_return
 		if is_winner(shooter, opponent^) {
