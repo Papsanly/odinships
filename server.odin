@@ -134,7 +134,7 @@ server_run :: proc() -> App_Error {
 	defer server_destroy(server)
 	shooter, opponent := &server.player1, &server.player2
 
-	place_fleet_parallel(shooter, opponent)
+	place_fleet_parallel(shooter, opponent) or_return
 	for {
 		send_message(shooter.conn, .Continue) or_return
 		server_make_shot(shooter, opponent) or_return
