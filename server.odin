@@ -100,6 +100,7 @@ place_fleet_parallel :: proc(player1: ^Server_Player, player2: ^Server_Player) -
 	thread.destroy(thread2)
 	if task1.err != nil do return task1.err
 	if task2.err != nil do return task2.err
+	return nil
 }
 
 server_init :: proc() -> (res: Server_Game, err: App_Error) {
