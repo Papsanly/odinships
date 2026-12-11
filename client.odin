@@ -8,8 +8,8 @@ client_send_input :: proc(conn: net.TCP_Socket, prompt: string) -> App_Error {
 	fmt.print(prompt)
 	buffer: [256]byte
 	for {
-		read_n := os.read(os.stdin, buffer[:]) or_return
-		read := buffer[:read_n - 1]
+		n := os.read(os.stdin, buffer[:]) or_return
+		read := buffer[:n - 1]
 		// todo: send length prefixed packets
 		net.send_tcp(conn, read) or_return
 		message := recv_message(conn) or_return
