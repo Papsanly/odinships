@@ -110,12 +110,13 @@ client_run :: proc() -> App_Error {
 	client_place_fleet(conn) or_return
 	wait_for_opponent(conn) or_return
 	for {
+		wait_for_opponent(conn) or_return
+		client_make_shot(conn) or_return
 		message := recv_message(conn) or_return
 		if message != .Continue {
 			client_end(message) or_return
 			break
 		}
-		client_make_shot(conn) or_return
 	}
 	return nil
 }

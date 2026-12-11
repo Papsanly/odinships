@@ -151,6 +151,7 @@ server_run :: proc() -> App_Error {
 	server_place_fleet_parallel(shooter, opponent) or_return
 	for {
 		send_message(shooter.conn, .Continue) or_return
+		send_message(opponent.conn, .Wait) or_return
 		server_make_shot(shooter, opponent) or_return
 		if is_winner(shooter, opponent^) {
 			send_message(shooter.conn, .Won) or_return
