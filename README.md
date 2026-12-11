@@ -1,4 +1,4 @@
-# odinship - a multiplayer battleships terminal game over tcp
+# odinships - a multiplayer battleships terminal game over tcp written in odin
 
 game has three modes: local, server and client
 
