@@ -92,14 +92,15 @@ client_end :: proc(m: Message) -> App_Error {
 	return nil
 }
 
-wait_for_opponent :: proc(conn: net.TCP_Socket, action: string) -> App_Error {
+wait_for_opponent :: proc(conn: net.TCP_Socket, action: string) -> (waited: bool, err: App_Error) {
 	m := recv_message(conn) or_return
 	if m == .Wait {
+		waited = true
 		fmt.printfln("Waiting for opponent to %v...", action)
 		m = recv_message(conn) or_return
 	}
-	if m != .Continue do return Protocol_Error{}
-	return nil
+	if m != .Continue do err = Protocol_Error{}
+	return waited, err
 }
 
 client_start :: proc() {
