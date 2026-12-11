@@ -34,7 +34,7 @@ recv_len_prefixed :: proc(conn: net.TCP_Socket, buffer: []byte) -> (n: int, err:
 	n = net.recv_tcp(conn, buffer[:1]) or_return
 	if n == 0 do return n, Connection_Closed_Error{}
 	n = int(buffer[0])
-	recv_exact(conn, buffer[:n])
+	recv_exact(conn, buffer[:n]) or_return
 	return n, nil
 }
 
