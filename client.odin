@@ -73,8 +73,11 @@ client_end :: proc(m: Message) -> App_Error {
 }
 
 wait_for_opponent :: proc(conn: net.TCP_Socket) -> App_Error {
-	fmt.println("Waiting for opponent...")
 	m := recv_message(conn) or_return
+	if m == .Wait {
+		fmt.println("Waiting for opponent...")
+		m = recv_message(conn) or_return
+	}
 	if m != .Continue do return Protocol_Error{}
 	return nil
 }
@@ -105,6 +108,7 @@ client_run :: proc() -> App_Error {
 	defer client_destroy(conn)
 	wait_for_opponent(conn) or_return
 	client_place_fleet(conn) or_return
+	wait_for_opponent(conn) or_return
 	for {
 		message := recv_message(conn) or_return
 		if message != .Continue {

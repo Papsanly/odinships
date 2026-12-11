@@ -9,6 +9,7 @@ SERVER_PORT :: 8050
 Message :: enum byte {
 	Error,
 	Ok,
+	Wait,
 	Continue,
 	Won,
 	Lost,

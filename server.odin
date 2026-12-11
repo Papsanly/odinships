@@ -3,6 +3,7 @@ package odinships
 import "core:fmt"
 import "core:net"
 import "core:slice"
+import "core:sync"
 import "core:thread"
 
 Server_Player :: struct {
@@ -15,6 +16,13 @@ Server_Game :: struct {
 	listener: net.TCP_Socket,
 	player1:  Server_Player,
 	player2:  Server_Player,
+}
+
+Place_Fleet_Task :: struct {
+	shooter:  ^Server_Player,
+	opponent: ^Server_Player,
+	err:      App_Error,
+	finished: ^int,
 }
 
 server_recv_input :: proc(
@@ -81,28 +89,29 @@ server_make_shot :: proc(shooter: ^Server_Player, opponent: ^Server_Player) -> A
 	return nil
 }
 
-Place_Fleet_Task :: struct {
-	shooter:  ^Server_Player,
-	opponent: ^Server_Player,
-	err:      App_Error,
-}
-
 server_place_fleet_task :: proc(task: ^Place_Fleet_Task) {
 	task.err = server_place_fleet(task.shooter, task.opponent)
+	if task.err != nil do return
+	if sync.atomic_add(task.finished, 1) == 0 {
+		task.err = send_message(task.shooter.conn, .Wait)
+	}
 }
 
 server_place_fleet_parallel :: proc(
 	player1: ^Server_Player,
 	player2: ^Server_Player,
 ) -> App_Error {
-	task1 := Place_Fleet_Task{player1, player2, nil}
-	task2 := Place_Fleet_Task{player2, player1, nil}
+	finished := 0
+	task1 := Place_Fleet_Task{player1, player2, nil, &finished}
+	task2 := Place_Fleet_Task{player2, player1, nil, &finished}
 	thread1 := thread.create_and_start_with_poly_data(&task1, server_place_fleet_task)
 	thread2 := thread.create_and_start_with_poly_data(&task2, server_place_fleet_task)
 	thread.destroy(thread1)
 	thread.destroy(thread2)
 	if task1.err != nil do return task1.err
 	if task2.err != nil do return task2.err
+	send_message(player1.conn, .Continue) or_return
+	send_message(player2.conn, .Continue) or_return
 	return nil
 }
 
@@ -113,6 +122,7 @@ server_init :: proc() -> (res: Server_Game, err: App_Error) {
 
 	conn1, source1 := net.accept_tcp(listener) or_return
 	fmt.printfln("Player 1 connected [%v]", net.endpoint_to_string(source1))
+	send_message(conn1, .Wait) or_return
 
 	conn2, source2 := net.accept_tcp(listener) or_return
 	fmt.printfln("Player 2 connected [%v]", net.endpoint_to_string(source2))
