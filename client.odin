@@ -92,10 +92,10 @@ client_end :: proc(m: Message) -> App_Error {
 	return nil
 }
 
-wait_for_opponent :: proc(conn: net.TCP_Socket) -> App_Error {
+wait_for_opponent :: proc(conn: net.TCP_Socket, action: string) -> App_Error {
 	m := recv_message(conn) or_return
 	if m == .Wait {
-		fmt.println("Waiting for opponent...")
+		fmt.printfln("Waiting for opponent to %v...", action)
 		m = recv_message(conn) or_return
 	}
 	if m != .Continue do return Protocol_Error{}
@@ -126,12 +126,12 @@ client_destroy :: proc(conn: net.TCP_Socket) {
 client_run :: proc() -> App_Error {
 	conn := client_init() or_return
 	defer client_destroy(conn)
-	wait_for_opponent(conn) or_return
+	wait_for_opponent(conn, "connect") or_return
 	client_place_fleet(conn) or_return
-	wait_for_opponent(conn) or_return
+	wait_for_opponent(conn, "place their fleet") or_return
 	for {
-		wait_for_opponent(conn) or_return
-		client_make_shot(conn) or_return
+		wait_for_opponent(conn, "take their shot") or_return
+		client_take_shot(conn) or_return
 		message := recv_message(conn) or_return
 		if message != .Continue {
 			client_end(message) or_return
