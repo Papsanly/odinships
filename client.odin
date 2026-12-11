@@ -10,8 +10,7 @@ client_send_input :: proc(conn: net.TCP_Socket, prompt: string) -> App_Error {
 	for {
 		n := os.read(os.stdin, buffer[:]) or_return
 		read := buffer[:n - 1]
-		// todo: send length prefixed packets
-		net.send_tcp(conn, read) or_return
+		send_len_prefixed(conn, read) or_return
 		message := recv_message(conn) or_return
 		if message == .Error {
 			fmt.print("Invalid input. Try again: ")
@@ -81,10 +80,13 @@ client_take_shot :: proc(conn: net.TCP_Socket) -> App_Error {
 	return nil
 }
 
-client_end :: proc(state: Message) -> App_Error {
+client_end :: proc(conn: net.TCP_Socket, state: Message) -> App_Error {
 	if state == .Won {
 		fmt.println("Congratulations! You won!")
 	} else if state == .Lost {
+		cls()
+		print_legend()
+		client_print_fleet(conn, show_opponent = true) or_return
 		fmt.println("You lost :(")
 	} else {
 		return Protocol_Error{}
@@ -137,7 +139,7 @@ client_run :: proc() -> App_Error {
 		}
 		game_state := recv_message(conn) or_return
 		if game_state != .Continue {
-			client_end(game_state) or_return
+			client_end(conn, game_state) or_return
 			break
 		}
 	}

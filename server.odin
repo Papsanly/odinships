@@ -34,9 +34,7 @@ server_recv_input :: proc(
 ) {
 	buffer: [256]byte
 	for {
-		// todo: receive length prefixed packets
-		n := net.recv_tcp(conn, buffer[:]) or_return
-		if n == 0 do return {}, Connection_Closed_Error{}
+		n := recv_len_prefixed(conn, buffer) or_return
 		parsed, ok := parse(buffer[:n])
 		if !ok {
 			send_message(conn, .Error) or_return
@@ -69,11 +67,16 @@ server_place_fleet :: proc(shooter: ^Server_Player, opponent: ^Server_Player) ->
 	return nil
 }
 
-server_take_shot :: proc(shooter: ^Server_Player, opponent: ^Server_Player) -> App_Error {
+send_fleet :: proc(shooter: ^Server_Player, opponent: ^Server_Player) -> App_Error {
 	shooter_grid := player_grid(shooter, opponent)
 	opponent_grid := player_grid(opponent, shooter, reveal_ships = false)
 	send_data(shooter.conn, &shooter_grid) or_return
 	send_data(shooter.conn, &opponent_grid) or_return
+	return nil
+}
+
+server_take_shot :: proc(shooter: ^Server_Player, opponent: ^Server_Player) -> App_Error {
+	send_fleet(shooter, opponent) or_return
 	for {
 		cell := server_recv_input(shooter.conn, parse_cell) or_return
 		if slice.contains(shooter.shots[:], cell) {
@@ -84,9 +87,7 @@ server_take_shot :: proc(shooter: ^Server_Player, opponent: ^Server_Player) -> A
 		append(&shooter.shots, cell)
 		break
 	}
-	new_opponent_grid := player_grid(opponent, shooter, reveal_ships = false)
-	send_data(shooter.conn, &shooter_grid) or_return
-	send_data(shooter.conn, &new_opponent_grid) or_return
+	send_fleet(shooter, opponent) or_return
 	return nil
 }
 
@@ -157,6 +158,7 @@ server_run :: proc() -> App_Error {
 		if is_winner(shooter, opponent^) {
 			send_message(shooter.conn, .Won) or_return
 			send_message(opponent.conn, .Lost) or_return
+			send_fleet(opponent, shooter) or_return
 			break
 		} else {
 			send_message(shooter.conn, .Continue) or_return
