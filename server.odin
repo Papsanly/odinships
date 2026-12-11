@@ -85,6 +85,7 @@ server_take_shot :: proc(shooter: ^Server_Player, opponent: ^Server_Player) -> A
 		break
 	}
 	new_opponent_grid := player_grid(opponent, shooter, reveal_ships = false)
+	send_data(shooter.conn, &shooter_grid) or_return
 	send_data(shooter.conn, &new_opponent_grid) or_return
 	return nil
 }
