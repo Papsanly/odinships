@@ -131,11 +131,13 @@ client_run :: proc() -> App_Error {
 	client_place_fleet(conn) or_return
 	wait_for_opponent(conn, "place their fleet") or_return
 	for {
-		wait_for_opponent(conn, "take their shot") or_return
-		client_take_shot(conn) or_return
-		message := recv_message(conn) or_return
-		if message != .Continue {
-			client_end(message) or_return
+		waited := wait_for_opponent(conn, "take their shot") or_return
+		if !waited {
+			client_take_shot(conn) or_return
+		}
+		game_state := recv_message(conn) or_return
+		if game_state != .Continue {
+			client_end(game_state) or_return
 			break
 		}
 	}

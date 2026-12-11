@@ -148,19 +148,21 @@ server_run :: proc() -> App_Error {
 	server := server_init() or_return
 	defer server_destroy(server)
 	shooter, opponent := &server.player1, &server.player2
-
 	server_place_fleet_parallel(shooter, opponent) or_return
 	for {
 		send_message(shooter.conn, .Continue) or_return
 		send_message(opponent.conn, .Wait) or_return
 		server_take_shot(shooter, opponent) or_return
+		send_message(opponent.conn, .Continue) or_return
 		if is_winner(shooter, opponent^) {
 			send_message(shooter.conn, .Won) or_return
 			send_message(opponent.conn, .Lost) or_return
 			break
+		} else {
+			send_message(shooter.conn, .Continue) or_return
+			send_message(opponent.conn, .Continue) or_return
 		}
 		shooter, opponent = opponent, shooter
 	}
-
 	return nil
 }
