@@ -23,9 +23,13 @@ client_send_input :: proc(conn: net.TCP_Socket, prompt: string) -> App_Error {
 	}
 }
 
-client_print_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
+client_print_fleet :: proc(conn: net.TCP_Socket, show_opponent := false) -> App_Error {
 	shooter_grid := recv_data(Grid, conn) or_return
-	print_fleet(shooter_grid, {})
+	opponent_grid: Grid
+	if show_opponent {
+		opponent_grid = recv_data(Grid, conn) or_return
+	}
+	print_fleet(shooter_grid, opponent_grid, show_opponent)
 	return nil
 }
 
@@ -57,7 +61,23 @@ client_place_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
 }
 
 client_make_shot :: proc(conn: net.TCP_Socket) -> App_Error {
-	// todo
+	cls()
+	fmt.println("Make your shot!")
+	client_print_fleet(conn, show_opponent = true) or_return
+	for {
+		client_send_input(conn, "Enter shot location (e.g. b4): ") or_return
+		can_shot := recv_message(conn) or_return
+		if can_shot == .Error {
+			fmt.println("You've already shot there. Try again.")
+			continue
+		} else if can_shot != .Ok {
+			return Protocol_Error{}
+		}
+		break
+	}
+	cls()
+	client_print_fleet(conn, show_opponent = true) or_return
+	print_legend()
 	return nil
 }
 
