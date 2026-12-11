@@ -81,10 +81,10 @@ client_take_shot :: proc(conn: net.TCP_Socket) -> App_Error {
 	return nil
 }
 
-client_end :: proc(m: Message) -> App_Error {
-	if m == .Won {
+client_end :: proc(state: Message) -> App_Error {
+	if state == .Won {
 		fmt.println("Congratulations! You won!")
-	} else if m == .Lost {
+	} else if state == .Lost {
 		fmt.println("You lost :(")
 	} else {
 		return Protocol_Error{}
