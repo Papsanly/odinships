@@ -34,7 +34,7 @@ server_recv_input :: proc(
 ) {
 	buffer: [256]byte
 	for {
-		n := recv_len_prefixed(conn, buffer) or_return
+		n := recv_len_prefixed(conn, buffer[:]) or_return
 		parsed, ok := parse(buffer[:n])
 		if !ok {
 			send_message(conn, .Error) or_return
