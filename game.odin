@@ -324,9 +324,9 @@ print_legend :: proc() {
 	fmt.println("# - sunk")
 }
 
-make_shot :: proc(shooter: ^Player, opponent: ^Player) -> App_Error {
+take_shot :: proc(shooter: ^Player, opponent: ^Player) -> App_Error {
 	print_fleet(shooter, opponent, show_opponent = true)
-	fmt.printfln("Player %v: make your shot!", shooter.idx)
+	fmt.printfln("Player %v: take your shot!", shooter.idx)
 	for {
 		cell := read_input("Enter shot location (e.g. b4): ", parse_cell) or_return
 		if slice.contains(shooter.shots[:], cell) {
@@ -364,7 +364,7 @@ run :: proc() -> App_Error {
 	place_fleet(opponent, shooter) or_return
 	handoff()
 	for {
-		make_shot(shooter, opponent) or_return
+		take_shot(shooter, opponent) or_return
 		if is_winner(shooter, opponent^) {
 			end(shooter^)
 			break

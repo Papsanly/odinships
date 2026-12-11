@@ -60,9 +60,9 @@ client_place_fleet :: proc(conn: net.TCP_Socket) -> App_Error {
 	return nil
 }
 
-client_make_shot :: proc(conn: net.TCP_Socket) -> App_Error {
+client_take_shot :: proc(conn: net.TCP_Socket) -> App_Error {
 	cls()
-	fmt.println("Make your shot!")
+	fmt.println("Take your shot!")
 	client_print_fleet(conn, show_opponent = true) or_return
 	for {
 		client_send_input(conn, "Enter shot location (e.g. b4): ") or_return
