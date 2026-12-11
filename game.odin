@@ -319,9 +319,7 @@ handoff :: proc() {
 }
 
 print_legend :: proc() {
-	fmt.println("o - miss")
-	fmt.println("X - hit")
-	fmt.println("# - sunk")
+	fmt.println("o - miss, X - hit, # - sunk")
 }
 
 take_shot :: proc(shooter: ^Player, opponent: ^Player) -> App_Error {
@@ -337,8 +335,8 @@ take_shot :: proc(shooter: ^Player, opponent: ^Player) -> App_Error {
 		break
 	}
 	cls()
-	print_fleet(shooter, opponent, show_opponent = true)
 	print_legend()
+	print_fleet(shooter, opponent, show_opponent = true)
 	return nil
 }
 

@@ -76,8 +76,8 @@ client_take_shot :: proc(conn: net.TCP_Socket) -> App_Error {
 		break
 	}
 	cls()
-	client_print_fleet(conn, show_opponent = true) or_return
 	print_legend()
+	client_print_fleet(conn, show_opponent = true) or_return
 	return nil
 }
 
