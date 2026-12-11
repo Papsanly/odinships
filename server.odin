@@ -67,9 +67,13 @@ server_place_fleet :: proc(shooter: ^Server_Player, opponent: ^Server_Player) ->
 	return nil
 }
 
-send_fleet :: proc(shooter: ^Server_Player, opponent: ^Server_Player) -> App_Error {
+send_fleet :: proc(
+	shooter: ^Server_Player,
+	opponent: ^Server_Player,
+	reveal_ships := false,
+) -> App_Error {
 	shooter_grid := player_grid(shooter, opponent)
-	opponent_grid := player_grid(opponent, shooter, reveal_ships = false)
+	opponent_grid := player_grid(opponent, shooter, reveal_ships)
 	send_data(shooter.conn, &shooter_grid) or_return
 	send_data(shooter.conn, &opponent_grid) or_return
 	return nil
@@ -158,7 +162,7 @@ server_run :: proc() -> App_Error {
 		if is_winner(shooter, opponent^) {
 			send_message(shooter.conn, .Won) or_return
 			send_message(opponent.conn, .Lost) or_return
-			send_fleet(opponent, shooter) or_return
+			send_fleet(opponent, shooter, reveal_ships = true) or_return
 			break
 		} else {
 			send_message(shooter.conn, .Continue) or_return
