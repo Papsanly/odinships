@@ -9,7 +9,11 @@ client_send_input :: proc(conn: net.TCP_Socket, prompt: string) -> App_Error {
 	buffer: [256]byte
 	for {
 		n := os.read(os.stdin, buffer[:]) or_return
-		read := buffer[:n - 1]
+		when ODIN_OS == .Windows {
+			read := buffer[:n - 2]
+		} else {
+			read := buffer[:n - 1]
+		}
 		send_len_prefixed(conn, read) or_return
 		message := recv_message(conn) or_return
 		if message == .Error {
