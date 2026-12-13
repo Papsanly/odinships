@@ -122,7 +122,7 @@ client_init :: proc() -> (res: net.TCP_Socket, err: App_Error) {
 	when ODIN_OS == .Windows {
 		server_address := string(buffer[:n - 2])
 	} else {
-		server_address := string(buffer[:n - 2])
+		server_address := string(buffer[:n - 1])
 	}
 	conn := net.dial_tcp(server_address, SERVER_PORT) or_return
 	fmt.printfln("Connected to %v:%v", server_address, SERVER_PORT)
